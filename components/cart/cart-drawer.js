@@ -21,7 +21,6 @@ export function CartDrawer() {
     removeItem,
     updateQuantity,
     totalPrice,
-    totalItems,
   } = useCart();
 
   const lenis = useLenis();
@@ -149,22 +148,6 @@ export function CartDrawer() {
                 justifyContent: 'space-between',
               }}
             >
-              <div>
-                <h2
-                  style={{
-                    fontFamily: 'var(--font-display)',
-                    fontSize: 'var(--text-xl)',
-                    fontWeight: 500,
-                    color: 'var(--ink)',
-                  }}
-                >
-                  Your Fragrance Vault
-                </h2>
-                <span style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-muted)' }}>
-                  {totalItems} {totalItems === 1 ? 'creation' : 'creations'} reserved
-                </span>
-              </div>
-
               <button
                 ref={closeBtnRef}
                 type="button"

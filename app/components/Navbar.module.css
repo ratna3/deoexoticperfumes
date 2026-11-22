@@ -9,6 +9,13 @@
   border-bottom: 1px solid transparent;
 }
 
+.translucent {
+  background: rgba(10, 10, 10, 0.45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom-color: transparent;
+}
+
 .scrolled {
   background: rgba(10, 10, 10, 0.92);
   backdrop-filter: blur(8px);

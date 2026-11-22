@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { DiffusionText } from '@/components/ui/diffusion-text';
 import { ScrollEncryptedText } from '@/components/ui/scroll-encrypted-text';
+import { FragranceFinderForm } from '@/components/finder/fragrance-finder-form';
 import styles from './about.module.css';
 
 export const metadata = {
@@ -172,6 +173,7 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+      <FragranceFinderForm />
     </div>
   );
 }

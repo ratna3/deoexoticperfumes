@@ -56,7 +56,8 @@ export default function CheckoutPage() {
           paymentMethod: form.paymentMethod,
           shippingAddress: `${form.address}, ${form.apartment ? form.apartment + ', ' : ''}${form.city}, ${form.state} - ${form.pincode}`,
           items: items.map(i => ({
-            id: i.productId || i.id,
+            id: i.id,
+            productId: i.productId,
             name: i.name,
             size: i.selectedSize || i.size,
             price: i.price,

@@ -6,6 +6,7 @@ import { Breadcrumbs } from '../components/Breadcrumbs';
 import { DiffusionText } from '@/components/ui/diffusion-text';
 import { ScrollEncryptedText } from '@/components/ui/scroll-encrypted-text';
 import { useReveal } from '../hooks/useReveal';
+import { FragranceFinderForm } from '@/components/finder/fragrance-finder-form';
 import styles from './shop.module.css';
 
 export function ShopClient({ initialProducts = [], categories = ['All'], initialCategory = 'All' }) {
@@ -170,6 +171,7 @@ export function ShopClient({ initialProducts = [], categories = ['All'], initial
           )}
         </div>
       </section>
+      <FragranceFinderForm />
     </div>
   );
 }

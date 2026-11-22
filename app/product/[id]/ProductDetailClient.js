@@ -61,6 +61,7 @@ export default function ProductDetailClient({ product }) {
     addItem({
       ...product,
       id: `${product.id}-${selectedSize.size}`,
+      productId: product.id,
       name: `${product.name} (${selectedSize.size})`,
       price: currentPrice,
       selectedSize: selectedSize.size,

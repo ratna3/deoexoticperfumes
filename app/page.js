@@ -117,6 +117,30 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* ── Fragrance Note Concierge ──────────────────────────────── */}
+      <section className={`${styles.fragranceNode} section`} id="fragrance-node-selection">
+        <div className="container">
+          <div className={`${styles.fragranceNodeInner} reveal`}>
+            <DiffusionText as="h2" className={styles.fragranceNodeTitle}>
+              Choose a Note You Already Love
+            </DiffusionText>
+            <ScrollEncryptedText
+              text="Not sure how a fragrance will smell? Start with fragrance notes you enjoy, then explore matching attars and curate a bespoke set."
+              className={styles.fragranceNodeDesc}
+            />
+            <div className={styles.fragranceNodeButtons}>
+              <Link
+                href="#attar-finder"
+                className="btn btn-primary"
+                id="fragrance-node-click-here"
+              >
+                Click here to find your fragrance
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* ── Custom Interactive Fragrance Finder & Packaging Form ── */}
       <FragranceFinderForm />
 
@@ -202,6 +226,42 @@ export default async function Home() {
                 Subscribe
               </button>
             </form>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Brand Collaboration ────────────────────────────────────── */}
+      <section className={`${styles.collab} section`} id="brand-collaboration">
+        <div className="container">
+          <div className={`${styles.collabInner} reveal`}>
+            <DiffusionText as="h2" className={styles.collabTitle}>
+              A Collaboration of Master Perfumers
+            </DiffusionText>
+            <ScrollEncryptedText
+              text="Together with Balaji Vishwanath Perfumes and Sai Sugandha, we bring you exceptional fragrances sourced directly from Kannauj's finest perfumers."
+              className={styles.collabDesc}
+            />
+            <div className={styles.collabLogos}>
+              <div className={styles.collabLogo}>
+                <Image
+                  src="/BVaroma.svg"
+                  alt="Balaji Vishwanath Perfumes logo"
+                  width={200}
+                  height={200}
+                  className={styles.collabLogoImage}
+                />
+                <p className={styles.collabBrandName}>Balaji Vishwanath Perfumes</p>
+              </div>
+              <div className={styles.collabLogo}>
+                <div className={styles.collabPlaceholder}>
+                  <span>SS</span>
+                </div>
+                <p className={styles.collabBrandName}>Sai Sugandha</p>
+              </div>
+            </div>
+            <p className={styles.collabNote}>
+              Together, we bring you attars distilled with centuries of Kannauj heritage — pure, alcohol-free, and crafted by hand.
+            </p>
           </div>
         </div>
       </section>

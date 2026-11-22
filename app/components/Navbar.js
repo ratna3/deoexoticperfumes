@@ -14,8 +14,12 @@ export function Navbar() {
   const navRef = useRef(null);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 40);
+    const handleScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 40);
+    };
     window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -31,7 +35,7 @@ export function Navbar() {
   return (
     <header
       ref={navRef}
-      className={`${styles.header} ${scrolled ? styles.scrolled : ''}`}
+      className={`${styles.header} ${scrolled ? styles.scrolled : styles.translucent}`}
       id="main-header"
     >
       <nav className={`${styles.nav} container`}>

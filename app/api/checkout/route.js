@@ -112,7 +112,8 @@ export async function POST(request) {
         continue;
       }
 
-      const product = productsById.get(String(item.id));
+      const productId = item.productId || item.id;
+      const product = productsById.get(String(productId));
       if (!product || product.in_stock === false || product.inStock === false) {
         return NextResponse.json(
           { success: false, message: 'One or more order items are unavailable' },
@@ -120,7 +121,7 @@ export async function POST(request) {
         );
       }
 
-      const staticProduct = staticProductsById.get(String(product.id));
+      const staticProduct = staticProductsById.get(String(productId));
       const sizes = Array.isArray(product.sizes) ? product.sizes : staticProduct?.sizes || [];
       let variant = null;
       if (item.size !== undefined) {
