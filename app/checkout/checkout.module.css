@@ -111,6 +111,36 @@
   line-height: 1.5;
 }
 
+.payuPartnerBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border);
+}
+
+.payuPartnerText {
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+  letter-spacing: 0.04em;
+}
+
+.payuBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 5px 12px;
+}
+
+.payuLogo {
+  height: 20px;
+  width: auto;
+  display: block;
+}
+
 .paymentCard {
   display: flex;
   align-items: center;

@@ -114,6 +114,34 @@
   text-align: center;
 }
 
+.partnerArea {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.partnerLabel {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  letter-spacing: 0.04em;
+}
+
+.payuBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 5px 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.payuLogo {
+  height: 20px;
+  width: auto;
+  display: block;
+}
+
 @media (max-width: 768px) {
   .inner {
     grid-template-columns: 1fr 1fr;

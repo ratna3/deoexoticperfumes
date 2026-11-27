@@ -39,6 +39,7 @@ export function Footer() {
             <li><Link href="/shop?category=Dhoop">Dhoop Cones</Link></li>
             <li><Link href="/shop?category=Gift+Sets">Gift Sets</Link></li>
             <li><Link href="/collections">Collections</Link></li>
+            <li><Link href="/aromapick">AromaPick</Link></li>
           </ul>
         </div>
 
@@ -69,8 +70,21 @@ export function Footer() {
       </div>
 
       <div className={styles.bottom}>
-        <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+        <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
           <p>© 2026 Deo Exotic Perfumers. All rights reserved.</p>
+          <div className={styles.partnerArea}>
+            <span className={styles.partnerLabel}>Payment Partner</span>
+            <span className={styles.payuBadge}>
+              <Image
+                src="/PAYU_dark_green.svg"
+                alt="PayU"
+                width={76}
+                height={24}
+                unoptimized
+                className={styles.payuLogo}
+              />
+            </span>
+          </div>
           <div style={{ display: 'flex', gap: '16px', fontSize: '0.85rem' }}>
             <Link href="/privacy-policy" style={{ color: 'var(--color-text-muted)' }}>Privacy Policy</Link>
             <Link href="/shop" style={{ color: 'var(--color-text-muted)' }}>Vault Catalogue</Link>

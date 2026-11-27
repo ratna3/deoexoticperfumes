@@ -43,9 +43,10 @@ export async function POST(request) {
     if (
       !isValidText(customerName, 120) ||
       !isValidText(customerEmail, 254) ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail) ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail.trim()) ||
+      !isValidText(customerPhone, 30) ||
+      !/^[+\d\s()-]{7,20}$/.test(customerPhone.trim()) ||
       !isValidText(shippingAddress, 1000) ||
-      (customerPhone !== undefined && (typeof customerPhone !== 'string' || customerPhone.length > 30)) ||
       !PAYMENT_METHODS.some((method) => method.id === paymentMethod) ||
       !Array.isArray(items) ||
       items.length === 0 ||
@@ -54,7 +55,7 @@ export async function POST(request) {
       totalAmount <= 0
     ) {
       return NextResponse.json(
-        { success: false, message: 'Missing required order details' },
+        { success: false, message: 'Missing or invalid required order details' },
         { status: 400 }
       );
     }

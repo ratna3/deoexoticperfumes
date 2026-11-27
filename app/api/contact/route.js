@@ -13,19 +13,55 @@ function escapeHtml(str) {
 
 export async function POST(request) {
   try {
-    const body = await request.json();
+    const contentLength = Number(request.headers.get('content-length') || 0);
+    if (contentLength > 16 * 1024) {
+      return NextResponse.json(
+        { error: 'Inquiry payload is too large.' },
+        { status: 413 }
+      );
+    }
+
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        { error: 'Invalid request format.' },
+        { status: 400 }
+      );
+    }
+
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json(
+        { error: 'Invalid request format.' },
+        { status: 400 }
+      );
+    }
+
     const { name, email, phone, subject, message } = body;
 
-    if (!name || !email || !message) {
+    if (
+      typeof name !== 'string' ||
+      typeof email !== 'string' ||
+      typeof message !== 'string' ||
+      !name.trim() ||
+      !email.trim() ||
+      !message.trim() ||
+      name.length > 120 ||
+      email.length > 254 ||
+      message.length > 4000 ||
+      (phone !== undefined && (typeof phone !== 'string' || phone.length > 30)) ||
+      (subject !== undefined && (typeof subject !== 'string' || subject.length > 150))
+    ) {
       return NextResponse.json(
-        { error: 'Please provide your name, email address, and inquiry message.' },
+        { error: 'Please provide valid name, email address, and inquiry message.' },
         { status: 400 }
       );
     }
 
     // Basic email format check
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
+    if (!emailRegex.test(email.trim())) {
       return NextResponse.json(
         { error: 'Please enter a valid email address.' },
         { status: 400 }
@@ -35,10 +71,7 @@ export async function POST(request) {
     const recipient = 'deoexoticattalko@gmail.com';
     const timestamp = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
 
-    console.log(`[Artisan Contact Form] New inquiry received at ${timestamp}:`);
-    console.log(`From: ${name} <${email}> (${phone || 'No phone'})`);
-    console.log(`Subject: ${subject || 'General Fragrance Consultation'}`);
-    console.log(`Message: ${message}`);
+    console.log(`[Artisan Contact Form] Inquiry received at ${timestamp} IST`);
 
     // If SMTP credentials exist, send real email via nodemailer
     if (process.env.SMTP_USER && process.env.SMTP_PASS) {

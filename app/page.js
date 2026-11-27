@@ -96,6 +96,25 @@ export default async function Home() {
               </div>
             ))}
           </div>
+
+          <div className={`${styles.makeInIndiaStrip} reveal`}>
+            <div className={styles.makeInIndiaBadge}>
+              <Image
+                src="/makeinindialogo.svg"
+                alt="Make in India"
+                width={132}
+                height={60}
+                unoptimized
+                className={styles.makeInIndiaLogo}
+              />
+            </div>
+            <div className={styles.makeInIndiaText}>
+              <span className={styles.makeInIndiaEyebrow}>Heritage Craftsmanship</span>
+              <p className={styles.makeInIndiaDesc}>
+                Proudly hydro-distilled and hand-bottled in Kannauj, India using authentic copper deg-bhapka stills.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -135,6 +154,13 @@ export default async function Home() {
                 id="fragrance-node-click-here"
               >
                 Click here to find your fragrance
+              </Link>
+              <Link
+                href="/aromapick"
+                className="btn btn-secondary"
+                id="landing-aromapick-cta"
+              >
+                Try AromaPick
               </Link>
             </div>
           </div>

@@ -409,28 +409,6 @@ p {
   pointer-events: none;
 }
 
-/* ── Toast / Notification ───────────────────────────────── */
-.toast {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  padding: 14px 24px;
-  background: var(--ground-raised);
-  border: 1px solid var(--border);
-  color: var(--ink);
-  font-size: var(--text-sm);
-  z-index: 10000;
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity var(--duration-base) var(--ease-out),
-              transform var(--duration-base) var(--ease-out);
-}
-
-.toast.show {
-  opacity: 1;
-  transform: translateY(0);
-}
-
 /* ── Reduced motion ─────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

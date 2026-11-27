@@ -37,8 +37,36 @@ export default function CheckoutPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.fullName || !form.email || !form.address || !form.city || !form.pincode) {
+    const trimmedName = form.fullName.trim();
+    const trimmedEmail = form.email.trim();
+    const trimmedPhone = form.phone.trim();
+    const trimmedAddress = form.address.trim();
+    const trimmedCity = form.city.trim();
+    const trimmedState = form.state.trim();
+    const trimmedPincode = form.pincode.trim();
+
+    if (!trimmedName || !trimmedEmail || !trimmedPhone || !trimmedAddress || !trimmedCity || !trimmedState || !trimmedPincode) {
       setErrorMsg('Please complete all required shipping fields marked with *');
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setErrorMsg('Please enter a valid email address.');
+      return;
+    }
+
+    if (!/^[+\d\s()-]{7,20}$/.test(trimmedPhone)) {
+      setErrorMsg('Please enter a valid phone or WhatsApp number.');
+      return;
+    }
+
+    if (!/^\d{6}$/.test(trimmedPincode)) {
+      setErrorMsg('Please enter a valid 6-digit Indian PIN code.');
+      return;
+    }
+
+    if (items.length === 0) {
+      setErrorMsg('Your cart is empty. Please add fragrances before checking out.');
       return;
     }
 
@@ -309,6 +337,19 @@ export default function CheckoutPage() {
                     </div>
                   </label>
                 ))}
+              </div>
+              <div className={styles.payuPartnerBar}>
+                <span className={styles.payuPartnerText}>Secure payments by</span>
+                <span className={styles.payuBadge}>
+                  <Image
+                    src="/PAYU_dark_green.svg"
+                    alt="PayU"
+                    width={80}
+                    height={24}
+                    unoptimized
+                    className={styles.payuLogo}
+                  />
+                </span>
               </div>
               <p className={styles.paymentNotice}>
                 UPI, card, and Netbanking are saved as payment preferences. Online payment processing is not enabled yet; Cash on Delivery is available.
