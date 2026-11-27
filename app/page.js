@@ -264,7 +264,7 @@ export default async function Home() {
               A Collaboration of Master Perfumers
             </DiffusionText>
             <ScrollEncryptedText
-              text="Together with Balaji Vishwanath Perfumes and Sai Sugandha, we bring you exceptional fragrances sourced directly from Kannauj's finest perfumers."
+              text="Together with Balaji Vishwanath Perfumes, we bring you exceptional fragrances sourced directly from Kannauj's finest perfumers."
               className={styles.collabDesc}
             />
             <div className={styles.collabLogos}>
@@ -277,19 +277,6 @@ export default async function Home() {
                   className={styles.collabLogoImage}
                 />
                 <p className={styles.collabBrandName}>Balaji Vishwanath Perfumes</p>
-              </div>
-              <div className={styles.collabLogo}>
-                <div className={styles.collabLogoBadge}>
-                  <Image
-                    src="/saisugandha.svg"
-                    alt="Sai Sugandha logo"
-                    width={200}
-                    height={154}
-                    unoptimized
-                    className={styles.collabLogoImageColor}
-                  />
-                </div>
-                <p className={styles.collabBrandName}>Sai Sugandha</p>
               </div>
             </div>
             <p className={styles.collabNote}>
