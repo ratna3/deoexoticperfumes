@@ -279,8 +279,15 @@ export default async function Home() {
                 <p className={styles.collabBrandName}>Balaji Vishwanath Perfumes</p>
               </div>
               <div className={styles.collabLogo}>
-                <div className={styles.collabPlaceholder}>
-                  <span>SS</span>
+                <div className={styles.collabLogoBadge}>
+                  <Image
+                    src="/saisugandha.svg"
+                    alt="Sai Sugandha logo"
+                    width={200}
+                    height={154}
+                    unoptimized
+                    className={styles.collabLogoImageColor}
+                  />
                 </div>
                 <p className={styles.collabBrandName}>Sai Sugandha</p>
               </div>
