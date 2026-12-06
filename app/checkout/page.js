@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { useSession } from 'next-auth/react';
 import { useCart } from '../context/CartContext';
 import { formatPrice } from '../data/products';
 import { PAYMENT_METHODS } from '../data/payment-methods';
@@ -12,7 +13,9 @@ import styles from './checkout.module.css';
 
 export default function CheckoutPage() {
   const router = useRouter();
+  const { data: session } = useSession();
   const { items, totalPrice, clearCart } = useCart();
+  const accountEmail = session?.user?.email?.trim().toLowerCase() || '';
 
   const [form, setForm] = useState({
     fullName: '',
@@ -38,7 +41,7 @@ export default function CheckoutPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const trimmedName = form.fullName.trim();
-    const trimmedEmail = form.email.trim();
+    const trimmedEmail = (accountEmail || form.email).trim();
     const trimmedPhone = form.phone.trim();
     const trimmedAddress = form.address.trim();
     const trimmedCity = form.city.trim();
@@ -79,7 +82,7 @@ export default function CheckoutPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           customerName: form.fullName,
-          customerEmail: form.email,
+          customerEmail: trimmedEmail,
           customerPhone: form.phone,
           paymentMethod: form.paymentMethod,
           shippingAddress: `${form.address}, ${form.apartment ? form.apartment + ', ' : ''}${form.city}, ${form.state} - ${form.pincode}`,
@@ -103,7 +106,7 @@ export default function CheckoutPage() {
         setOrderComplete({
           orderId: data.orderId,
           name: form.fullName,
-          email: form.email,
+          email: trimmedEmail,
           address: `${form.address}, ${form.city} (${form.pincode})`,
           total: data.totalAmount,
           method: PAYMENT_METHODS.find((method) => method.id === data.paymentMethod)?.label || 'UPI'
@@ -193,6 +196,11 @@ export default function CheckoutPage() {
         <h1 className={styles.title}>Bespoke Checkout</h1>
         <p className={styles.subtitle}>
           Secure checkout for authentic non-alcoholic attars and perfumes.
+          {accountEmail ? (
+            ' This order will be linked to your signed-in account for tracking.'
+          ) : (
+            <> <Link href="/admin/login">Sign in with Google</Link> before ordering to track it online.</>
+          )}
         </p>
 
         {errorMsg && <div className={styles.alertError}>{errorMsg}</div>}
@@ -225,9 +233,10 @@ export default function CheckoutPage() {
                     id="email"
                     name="email"
                     required
-                    value={form.email}
+                    value={accountEmail || form.email}
                     onChange={handleChange}
                     placeholder="you@domain.com"
+                    readOnly={Boolean(accountEmail)}
                   />
                 </div>
                 <div className={styles.formGroup}>

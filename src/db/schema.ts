@@ -112,7 +112,31 @@ export const auditLogs = pgTable(
   ]
 );
 
+export const orders = pgTable(
+  'orders',
+  {
+    id: text('id').primaryKey(),
+    customerName: text('customer_name').notNull(),
+    customerEmail: text('customer_email').notNull(),
+    accountEmail: text('account_email'),
+    customerPhone: text('customer_phone'),
+    shippingAddress: text('shipping_address').notNull(),
+    totalAmount: numeric('total_amount', { precision: 10, scale: 2 }).notNull(),
+    paymentMethod: text('payment_method').notNull().default('cod'),
+    status: text('status').notNull().default('Pending'),
+    itemsJson: jsonb('items_json').$type<Array<Record<string, unknown>>>().notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('orders_account_email_created_at_idx').on(
+      sql`lower(${table.accountEmail})`,
+      table.createdAt
+    ),
+  ]
+);
+
 export type ProductRow = typeof products.$inferSelect;
 export type ProductImageRow = typeof productImages.$inferSelect;
 export type ProductVariantRow = typeof productVariants.$inferSelect;
 export type AuditLogRow = typeof auditLogs.$inferSelect;
+export type OrderRow = typeof orders.$inferSelect;

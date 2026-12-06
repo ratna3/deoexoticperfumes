@@ -1,16 +1,7 @@
 import NextAuth from 'next-auth';
 import Google from 'next-auth/providers/google';
-import { z } from 'zod';
 import { getAdminEmailAllowlist } from './env';
-
-const googleProfileSchema = z
-  .object({
-    email: z.string().email(),
-    email_verified: z.boolean(),
-    name: z.string().optional(),
-    picture: z.string().optional(),
-  })
-  .passthrough();
+import { getVerifiedGoogleEmail } from './lib/google-auth';
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,
@@ -53,15 +44,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         return '/admin/login?error=AccessDenied';
       }
 
-      const parsed = googleProfileSchema.safeParse(profile);
-      if (!parsed.success || parsed.data.email_verified !== true) {
-        return '/admin/login?error=AccessDenied';
-      }
-
-      const email = parsed.data.email.trim().toLowerCase();
-      const allowlist = getAdminEmailAllowlist();
-      if (!allowlist.has(email)) {
-        console.warn('[Security] Denied non-allowlisted admin login attempt');
+      if (!getVerifiedGoogleEmail(profile)) {
         return '/admin/login?error=AccessDenied';
       }
 
@@ -69,9 +52,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
     async jwt({ token, profile }) {
       if (profile) {
-        const parsed = googleProfileSchema.safeParse(profile);
-        if (parsed.success && parsed.data.email_verified === true) {
-          const email = parsed.data.email.trim().toLowerCase();
+        const email = getVerifiedGoogleEmail(profile);
+        if (email) {
           token.email = email;
           token.isAdmin = getAdminEmailAllowlist().has(email);
         } else {

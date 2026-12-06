@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { getVerifiedAdminSession } from '@/src/lib/admin-auth';
-import { signInWithGoogleAction } from './actions';
+import { signInWithGoogleAction } from '@/app/auth-actions';
 import styles from '../admin.module.css';
 
 export default async function AdminLoginPage({
@@ -23,10 +23,10 @@ export default async function AdminLoginPage({
           Deo Exotic Atelier
         </p>
         <h1 className={styles.pageTitle} style={{ fontSize: '1.8rem', marginBottom: 10 }}>
-          Admin Sign In
+          Sign in to your account
         </h1>
         <p style={{ color: 'var(--ink-soft)', fontSize: '0.9rem', lineHeight: 1.6, marginBottom: 20 }}>
-          Restricted to authorized Deo Exotic administrators via Google authentication.
+          Sign in with Google to view your orders. Authorized administrators are sent to the admin dashboard.
         </p>
 
         {isDenied && (
@@ -42,7 +42,7 @@ export default async function AdminLoginPage({
               fontSize: '0.85rem',
             }}
           >
-            Not authorized. Your Google account is not on the administrator allowlist.
+            Sign-in was not completed. Use a verified Google account and try again.
           </div>
         )}
 

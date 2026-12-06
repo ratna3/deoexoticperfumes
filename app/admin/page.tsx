@@ -26,7 +26,21 @@ export default async function AdminProductsPage({
     pageSize: '20',
   };
 
-  const data = await getAdminProductsList(queryInput);
+  let data;
+  try {
+    data = await getAdminProductsList(queryInput);
+  } catch {
+    console.error('[Admin] Unable to load catalog products');
+    return (
+      <div role="alert" className={styles.card}>
+        <h1 className={styles.pageTitle}>Catalog unavailable</h1>
+        <p>
+          The admin account is signed in, but the product catalog could not be loaded.
+          Check the database connection and apply the pending database migrations.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div>

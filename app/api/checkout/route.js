@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { auth } from '@/src/auth';
 import { getDbProducts, createDbOrder } from '../../lib/db';
 import { PAYMENT_METHODS } from '../../data/payment-methods';
 import { products as staticProducts } from '../../data/products';
@@ -39,6 +40,16 @@ export async function POST(request) {
     }
 
     const { customerName, customerEmail, customerPhone, shippingAddress, items, totalAmount, paymentMethod } = body;
+    const authenticatedEmail = (await auth())?.user?.email?.trim().toLowerCase();
+    const normalizedEmail =
+      typeof customerEmail === 'string' ? customerEmail.trim().toLowerCase() : '';
+
+    if (authenticatedEmail && authenticatedEmail !== normalizedEmail) {
+      return NextResponse.json(
+        { success: false, message: 'Use the email address linked to your signed-in account.' },
+        { status: 403 }
+      );
+    }
 
     if (
       !isValidText(customerName, 120) ||
@@ -171,7 +182,8 @@ export async function POST(request) {
 
     const orderResult = await createDbOrder({
       customerName: customerName.trim(),
-      customerEmail: customerEmail.trim(),
+      customerEmail: normalizedEmail,
+      accountEmail: authenticatedEmail || null,
       customerPhone,
       shippingAddress: shippingAddress.trim(),
       paymentMethod,
@@ -188,7 +200,10 @@ export async function POST(request) {
       contactEmail: 'deoexoticattalko@gmail.com'
     });
   } catch (error) {
-    console.error('Checkout request failed:', error);
+    console.error(
+      'Checkout request failed:',
+      error instanceof Error ? error.name : 'UnknownError'
+    );
     return NextResponse.json(
       { success: false, message: 'Unable to place your order right now. Please try again.' },
       { status: 500 }

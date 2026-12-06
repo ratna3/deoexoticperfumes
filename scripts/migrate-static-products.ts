@@ -1,8 +1,11 @@
+import { loadEnvConfig } from '@next/env';
 import { neon } from '@neondatabase/serverless';
 import { drizzle } from 'drizzle-orm/neon-http';
 import { eq } from 'drizzle-orm';
 import { products as staticProducts } from '../app/data/products';
 import * as schema from '../src/db/schema';
+
+loadEnvConfig(process.cwd());
 
 async function main() {
   const databaseUrl = process.env.DATABASE_URL;

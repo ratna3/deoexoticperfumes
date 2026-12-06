@@ -12,6 +12,7 @@ import {
 } from '@/src/lib/validation/blob';
 import { productListQuerySchema } from '@/src/lib/validation/query';
 import { sanitizeProductHtml } from '@/src/lib/sanitize';
+import { getVerifiedGoogleEmail } from '@/src/lib/google-auth';
 
 vi.mock('server-only', () => ({}));
 
@@ -210,6 +211,28 @@ describe('Admin Auth Guard', () => {
   beforeEach(() => {
     vi.resetModules();
     process.env.ADMIN_EMAILS = 'owner@deoexotic.com';
+  });
+
+  describe('Google account identity', () => {
+    it('accepts verified non-admin addresses as normal customer accounts', () => {
+      process.env.ADMIN_EMAILS = 'admin@example.com';
+      expect(
+        getVerifiedGoogleEmail({
+          email: 'Customer@Example.com',
+          email_verified: true,
+        })
+      ).toBe('customer@example.com');
+    });
+
+    it('rejects unverified and malformed Google identities', () => {
+      expect(
+        getVerifiedGoogleEmail({
+          email: 'customer@example.com',
+          email_verified: false,
+        })
+      ).toBeNull();
+      expect(getVerifiedGoogleEmail({ email: 'not-an-email', email_verified: true })).toBeNull();
+    });
   });
 
   it('blocks unauthenticated and non-allowlisted users', async () => {

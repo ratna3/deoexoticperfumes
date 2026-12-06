@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { neon } from '@neondatabase/serverless';
 import { drizzle } from 'drizzle-orm/neon-http';
 import { and, asc, desc, eq } from 'drizzle-orm';
@@ -159,29 +160,25 @@ export async function getDbProductById(id) {
 
 export async function createDbOrder(orderData) {
   const sql = getDb();
-  const orderId = 'DEO-' + Math.floor(100000 + Math.random() * 900000);
-
-  if (sql) {
-    try {
-      await sql`
-        INSERT INTO orders (id, customer_name, customer_email, customer_phone, shipping_address, total_amount, payment_method, status, items_json)
-        VALUES (
-          ${orderId},
-          ${orderData.customerName},
-          ${orderData.customerEmail},
-          ${orderData.customerPhone || ''},
-          ${orderData.shippingAddress},
-          ${orderData.totalAmount},
-          ${orderData.paymentMethod},
-          'Pending',
-          ${JSON.stringify(orderData.items)}
-        )
-      `;
-      return { success: true, orderId };
-    } catch (error) {
-      console.warn('Neon DB order insertion failed, returning mock order confirmation:', error.message);
-    }
+  if (!sql) {
+    throw new Error('Order storage is not configured');
   }
 
+  const orderId = `DEO-${randomUUID()}`;
+  await sql`
+    INSERT INTO orders (id, customer_name, customer_email, account_email, customer_phone, shipping_address, total_amount, payment_method, status, items_json)
+    VALUES (
+      ${orderId},
+      ${orderData.customerName},
+      ${orderData.customerEmail},
+      ${orderData.accountEmail},
+      ${orderData.customerPhone || ''},
+      ${orderData.shippingAddress},
+      ${orderData.totalAmount},
+      ${orderData.paymentMethod},
+      'Pending',
+      ${JSON.stringify(orderData.items)}
+    )
+  `;
   return { success: true, orderId };
 }

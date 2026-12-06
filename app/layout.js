@@ -3,6 +3,7 @@ import Script from 'next/script';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { CartProvider } from './context/CartContext';
+import { AuthProvider } from '@/components/providers/auth-provider';
 import { DeviceProvider } from '@/components/providers/device-provider';
 import { SmoothScrollProvider } from '@/components/providers/smooth-scroll-provider';
 
@@ -146,11 +147,13 @@ export default function RootLayout({ children }) {
         <DeviceProvider>
           <SmoothScrollProvider>
             <CartProvider>
-              {/* Static 0.02 opacity fixed film grain overlay */}
-              <div className="film-grain-overlay" aria-hidden="true" />
-              <Navbar />
-              <main>{children}</main>
-              <Footer />
+              <AuthProvider>
+                {/* Static 0.02 opacity fixed film grain overlay */}
+                <div className="film-grain-overlay" aria-hidden="true" />
+                <Navbar />
+                <main>{children}</main>
+                <Footer />
+              </AuthProvider>
             </CartProvider>
           </SmoothScrollProvider>
         </DeviceProvider>

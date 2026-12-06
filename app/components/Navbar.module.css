@@ -110,6 +110,20 @@
   list-style: none;
 }
 
+.accountButton {
+  border: 0;
+  padding: 8px 10px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  cursor: pointer;
+}
+
+.accountButton:hover,
+.accountButton:focus-visible {
+  color: var(--ink);
+}
+
 .googleSignIn {
   display: inline-flex;
   align-items: center;
@@ -262,6 +276,11 @@
     min-height: 46px;
     padding: 0 16px;
     font-size: 15px;
+  }
+
+  .accountButton {
+    font-size: var(--text-3xl);
+    color: var(--ink);
   }
 
   .overlay {
