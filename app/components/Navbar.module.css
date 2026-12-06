@@ -106,6 +106,40 @@
   width: 100%;
 }
 
+.signInItem {
+  list-style: none;
+}
+
+.googleSignIn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 0 13px;
+  border: 1px solid #dadce0;
+  border-radius: 4px;
+  background: #fff;
+  color: #3c4043;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) ease, border-color var(--duration-fast) ease;
+}
+
+.googleSignIn:hover {
+  background: #f8f9fa;
+  border-color: #c6c6c6;
+}
+
+.googleSignIn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 .actions {
   display: flex;
   align-items: center;
@@ -218,6 +252,16 @@
     font-family: var(--font-display);
     font-size: var(--text-3xl);
     color: var(--ink);
+  }
+
+  .signInItem {
+    margin-top: 8px;
+  }
+
+  .googleSignIn {
+    min-height: 46px;
+    padding: 0 16px;
+    font-size: 15px;
   }
 
   .overlay {

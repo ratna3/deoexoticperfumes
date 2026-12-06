@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
-import { signIn } from '@/src/auth';
 import { getVerifiedAdminSession } from '@/src/lib/admin-auth';
+import { signInWithGoogleAction } from './actions';
 import styles from '../admin.module.css';
 
 export default async function AdminLoginPage({
@@ -46,12 +46,7 @@ export default async function AdminLoginPage({
           </div>
         )}
 
-        <form
-          action={async () => {
-            'use server';
-            await signIn('google', { redirectTo: '/admin' });
-          }}
-        >
+        <form action={signInWithGoogleAction}>
           <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>
             Sign in with Google
           </button>

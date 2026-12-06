@@ -31,6 +31,8 @@ Optional rate limiting (falls back to in-memory limiter if omitted):
    - `http://localhost:3000/api/auth/callback/google`
    - `https://deoexoticperfumes.vercel.app/api/auth/callback/google`
 
+The Google sign-in button is available in the storefront header and on `/admin/login`. It starts the same allowlisted OAuth flow; only verified addresses in `ADMIN_EMAILS` can continue to `/admin`. Register the callback URI for each environment's `AUTH_URL`.
+
 ## 3. Neon Database Migration & Seed
 
 Run Drizzle migrations against your Neon database:
