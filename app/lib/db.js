@@ -1,7 +1,10 @@
 import { neon } from '@neondatabase/serverless';
+import { drizzle } from 'drizzle-orm/neon-http';
+import { and, asc, desc, eq } from 'drizzle-orm';
+import * as schema from '../../src/db/schema';
+import { sanitizeProductHtml } from '../../src/lib/sanitize';
 import { products as fallbackProducts } from '../data/products';
 
-// Initialize Neon database client if DATABASE_URL is available
 let sqlClient = null;
 
 export function getDb() {
@@ -14,58 +17,150 @@ export function getDb() {
   return null;
 }
 
-// Fetch all products with Neon DB fallback
+function mapDbProductToStorefront(product, images, variants, fallbackMatch) {
+  const orderedImages = [...images].sort((a, b) => a.position - b.position);
+  const orderedVariants = [...variants].sort((a, b) => a.position - b.position);
+
+  const primaryImage =
+    orderedImages[0]?.url || fallbackMatch?.image || '/images/Royal-bottle.png';
+  const gallery =
+    orderedImages.length > 0
+      ? orderedImages.map((img) => img.url)
+      : fallbackMatch?.gallery || [primaryImage];
+
+  const sizes =
+    orderedVariants.length > 0
+      ? orderedVariants.map((v) => ({
+          size: v.value,
+          price: Math.round(Number(v.price)),
+          label: `${v.value}${v.stock === 0 ? ' (Out of Stock)' : ''}`,
+          stock: v.stock,
+        }))
+      : fallbackMatch?.sizes || [];
+
+  const totalStock =
+    orderedVariants.length > 0
+      ? orderedVariants.reduce((sum, v) => sum + Number(v.stock || 0), 0)
+      : fallbackMatch?.inStock === false
+        ? 0
+        : 10;
+
+  return {
+    id: product.slug,
+    dbId: product.id,
+    name: product.title,
+    category: product.category || fallbackMatch?.category || 'Attar',
+    price: Math.round(Number(product.basePrice)),
+    originalPrice: orderedVariants[0]?.compareAtPrice
+      ? Math.round(Number(orderedVariants[0].compareAtPrice))
+      : fallbackMatch?.originalPrice || null,
+    image: primaryImage,
+    gallery,
+    badge: product.badge || null,
+    featured: Boolean(product.featured),
+    inStock: totalStock > 0,
+    size: sizes[0]?.size || fallbackMatch?.size || '12ml',
+    sizes,
+    tagline: product.subtitle || fallbackMatch?.tagline || '',
+    description: fallbackMatch?.description || product.subtitle || '',
+    descriptionHtml: sanitizeProductHtml(product.descriptionHtml || ''),
+    story: fallbackMatch?.story || '',
+    notes: fallbackMatch?.notes || null,
+    longevity: fallbackMatch?.longevity || '14+ Hours on Skin',
+    sillage: fallbackMatch?.sillage || 'Moderate to Intimate',
+    distillation: fallbackMatch?.distillation || 'Traditional Deg-Bhapka',
+    origin: fallbackMatch?.origin || 'Kannauj, India',
+    alcoholFree: true,
+    reviews: fallbackMatch?.reviews || [],
+  };
+}
+
 export async function getDbProducts(category = null) {
   const sql = getDb();
   if (sql) {
     try {
+      const db = drizzle(sql, { schema });
+      const conditions = [eq(schema.products.status, 'published')];
       if (category && category !== 'All') {
-        const rows = await sql`
-          SELECT * FROM products 
-          WHERE category = ${category} AND in_stock = true 
-          ORDER BY id ASC
-        `;
-        return rows;
+        conditions.push(eq(schema.products.category, category));
       }
-      const rows = await sql`
-        SELECT * FROM products 
-        ORDER BY id ASC
-      `;
-      return rows;
+
+      const rows = await db
+        .select()
+        .from(schema.products)
+        .where(and(...conditions))
+        .orderBy(desc(schema.products.featured), asc(schema.products.createdAt));
+
+      if (rows.length > 0) {
+        const mapped = await Promise.all(
+          rows.map(async (product) => {
+            const [images, variants] = await Promise.all([
+              db
+                .select()
+                .from(schema.productImages)
+                .where(eq(schema.productImages.productId, product.id))
+                .orderBy(asc(schema.productImages.position)),
+              db
+                .select()
+                .from(schema.productVariants)
+                .where(eq(schema.productVariants.productId, product.id))
+                .orderBy(asc(schema.productVariants.position)),
+            ]);
+            const fallbackMatch = fallbackProducts.find((p) => p.id === product.slug);
+            return mapDbProductToStorefront(product, images, variants, fallbackMatch);
+          })
+        );
+        return mapped;
+      }
     } catch (error) {
       console.warn('Neon DB query failed, falling back to static catalogue:', error.message);
     }
   }
-  
+
   if (category && category !== 'All') {
-    return fallbackProducts.filter(p => p.category.toLowerCase() === category.toLowerCase());
+    return fallbackProducts.filter((p) => p.category.toLowerCase() === category.toLowerCase());
   }
   return fallbackProducts;
 }
 
-// Fetch single product by id
 export async function getDbProductById(id) {
   const sql = getDb();
   if (sql) {
     try {
-      const rows = await sql`
-        SELECT * FROM products 
-        WHERE id = ${id} 
-        LIMIT 1
-      `;
-      if (rows && rows.length > 0) return rows[0];
+      const db = drizzle(sql, { schema });
+      const [product] = await db
+        .select()
+        .from(schema.products)
+        .where(and(eq(schema.products.slug, id), eq(schema.products.status, 'published')))
+        .limit(1);
+
+      if (product) {
+        const [images, variants] = await Promise.all([
+          db
+            .select()
+            .from(schema.productImages)
+            .where(eq(schema.productImages.productId, product.id))
+            .orderBy(asc(schema.productImages.position)),
+          db
+            .select()
+            .from(schema.productVariants)
+            .where(eq(schema.productVariants.productId, product.id))
+            .orderBy(asc(schema.productVariants.position)),
+        ]);
+        const fallbackMatch = fallbackProducts.find((p) => p.id === product.slug);
+        return mapDbProductToStorefront(product, images, variants, fallbackMatch);
+      }
     } catch (error) {
       console.warn('Neon DB query failed for product ' + id, error.message);
     }
   }
-  return fallbackProducts.find(p => p.id === id) || null;
+  return fallbackProducts.find((p) => p.id === id) || null;
 }
 
-// Record an order in Neon DB
 export async function createDbOrder(orderData) {
   const sql = getDb();
   const orderId = 'DEO-' + Math.floor(100000 + Math.random() * 900000);
-  
+
   if (sql) {
     try {
       await sql`
@@ -88,6 +183,5 @@ export async function createDbOrder(orderData) {
     }
   }
 
-  // Graceful success for client preview even before DB credentials are keyed in
   return { success: true, orderId };
 }

@@ -263,7 +263,11 @@ export default function ProductDetailClient({ product }) {
               <div className={styles.tabContent}>
                 {activeTab === 'story' && (
                   <div className={styles.tabPane}>
-                    <p>{product.story || product.description}</p>
+                    {product.descriptionHtml ? (
+                      <div dangerouslySetInnerHTML={{ __html: product.descriptionHtml }} />
+                    ) : (
+                      <p>{product.story || product.description}</p>
+                    )}
                     <p style={{ marginTop: 'var(--space-sm)', color: 'var(--ink-soft)' }}>
                       Distilled by generational Ustaads using ancient copper cauldrons sealed with river clay and wood-fired to gently coax the soul of each botanical.
                     </p>

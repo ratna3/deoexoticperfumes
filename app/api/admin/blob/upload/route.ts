@@ -1,0 +1,72 @@
+import { NextResponse } from 'next/server';
+import { handleUpload, type HandleUploadBody } from '@vercel/blob/client';
+import { requireAdminSession, UnauthorizedAdminError } from '@/src/lib/admin-auth';
+import { checkRateLimit } from '@/src/lib/rate-limit';
+import {
+  ALLOWED_IMAGE_MIME_TYPES,
+  MAX_IMAGE_BYTES,
+  blobClientPayloadSchema,
+} from '@/src/lib/validation/blob';
+import { verifyBlobImageMagicBytes } from '@/src/lib/blob-verify';
+
+export async function POST(request: Request): Promise<NextResponse> {
+  let body: HandleUploadBody;
+  try {
+    body = (await request.json()) as HandleUploadBody;
+  } catch {
+    return NextResponse.json({ error: 'Invalid upload request' }, { status: 400 });
+  }
+
+  try {
+    const jsonResponse = await handleUpload({
+      body,
+      request,
+      onBeforeGenerateToken: async (_pathname, clientPayload) => {
+        const admin = await requireAdminSession();
+
+        const rate = await checkRateLimit(`blob:${admin.email}`, 40, 60_000);
+        if (!rate.allowed) {
+          throw new UnauthorizedAdminError('Too many upload requests. Please wait.', 403);
+        }
+
+        let rawPayload: unknown = {};
+        try {
+          rawPayload = clientPayload ? JSON.parse(clientPayload) : {};
+        } catch {
+          throw new Error('Invalid upload metadata');
+        }
+
+        const parsed = blobClientPayloadSchema.safeParse(rawPayload);
+        if (!parsed.success) {
+          throw new Error('Invalid image file metadata');
+        }
+
+        return {
+          allowedContentTypes: [...ALLOWED_IMAGE_MIME_TYPES],
+          maximumSizeInBytes: MAX_IMAGE_BYTES,
+          addRandomSuffix: true,
+          tokenPayload: JSON.stringify({
+            adminEmail: admin.email,
+            expectedMime: parsed.data.contentType,
+          }),
+        };
+      },
+      onUploadCompleted: async ({ blob }) => {
+        const isValidImage = await verifyBlobImageMagicBytes(blob.url);
+        if (!isValidImage) {
+          throw new Error('Uploaded file failed image signature verification');
+        }
+      },
+    });
+
+    return NextResponse.json(jsonResponse);
+  } catch (error) {
+    if (error instanceof UnauthorizedAdminError) {
+      return NextResponse.json({ error: error.message }, { status: error.statusCode });
+    }
+    return NextResponse.json(
+      { error: 'Unable to process image upload' },
+      { status: 400 }
+    );
+  }
+}

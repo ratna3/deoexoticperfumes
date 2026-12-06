@@ -4,10 +4,10 @@ const cspDirectives = [
   "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
-  "img-src 'self' data: blob: https:",
-  "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://secure.payu.in https://test.payu.in",
+  "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com",
+  "connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://secure.payu.in https://test.payu.in https://*.public.blob.vercel-storage.com https://vercel.com",
   "frame-src 'self' https://secure.payu.in https://test.payu.in https://checkout.payu.in",
-  "form-action 'self' https://secure.payu.in https://test.payu.in",
+  "form-action 'self' https://secure.payu.in https://test.payu.in https://accounts.google.com",
   "object-src 'none'",
   "base-uri 'self'",
   "frame-ancestors 'none'",
@@ -17,6 +17,14 @@ const cspDirectives = [
 const nextConfig = {
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: '*.public.blob.vercel-storage.com',
+      },
+    ],
+  },
   async headers() {
     return [
       {
