@@ -177,6 +177,18 @@ describe('HTML Sanitizer', () => {
     expect(clean).not.toContain('javascript:');
     expect(clean).toContain('<strong>Royal</strong>');
   });
+
+  it('preserves product lists and supported font families in the storefront description', () => {
+    const clean = sanitizeProductHtml(
+      '<ul><li><p style="font-family: Lora, Georgia, serif">Rose and oud</p></li></ul>' +
+        '<p style="font-family: Montserrat, Arial, sans-serif">A second font</p>'
+    );
+
+    expect(clean).toContain('<ul>');
+    expect(clean).toContain('<li>');
+    expect(clean).toContain('font-family:Lora, Georgia, serif');
+    expect(clean).toContain('font-family:Montserrat, Arial, sans-serif');
+  });
 });
 
 describe('Blob Upload & Magic-Byte Guards', () => {

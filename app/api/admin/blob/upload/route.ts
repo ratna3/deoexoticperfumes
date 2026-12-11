@@ -11,6 +11,24 @@ import { verifyBlobImageMagicBytes } from '@/src/lib/blob-verify';
 import { logServerError } from '@/src/lib/server-errors';
 
 export async function POST(request: Request): Promise<NextResponse> {
+  let admin: Awaited<ReturnType<typeof requireAdminSession>>;
+  try {
+    admin = await requireAdminSession();
+  } catch (error) {
+    if (error instanceof UnauthorizedAdminError) {
+      return NextResponse.json({ error: error.message }, { status: error.statusCode });
+    }
+    logServerError('[Admin] Blob upload authentication failed:', error);
+    return NextResponse.json({ error: 'Unable to verify admin access' }, { status: 500 });
+  }
+
+  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+    return NextResponse.json(
+      { error: 'Image uploads are not configured. Connect a Vercel Blob store to this project.' },
+      { status: 503 }
+    );
+  }
+
   let body: HandleUploadBody;
   try {
     body = (await request.json()) as HandleUploadBody;
@@ -23,8 +41,6 @@ export async function POST(request: Request): Promise<NextResponse> {
       body,
       request,
       onBeforeGenerateToken: async (_pathname, clientPayload) => {
-        const admin = await requireAdminSession();
-
         const rate = await checkRateLimit(`blob:${admin.email}`, 40, 60_000);
         if (!rate.allowed) {
           throw new UnauthorizedAdminError('Too many upload requests. Please wait.', 403);

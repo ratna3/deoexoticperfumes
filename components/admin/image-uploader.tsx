@@ -38,16 +38,19 @@ interface UploadProgressItem {
 function SortableImageCard({
   image,
   index,
+  disabled,
   onAltChange,
   onRemove,
 }: {
   image: ProductImageInput;
   index: number;
+  disabled: boolean;
   onAltChange: (altText: string) => void;
   onRemove: () => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({
     id: image.blobPathname,
+    disabled,
   });
 
   const style = {
@@ -98,6 +101,7 @@ function SortableImageCard({
       <input
         type="text"
         value={image.altText}
+        disabled={disabled}
         onChange={(e) => onAltChange(e.target.value)}
         placeholder="Alt text (max 200 chars)"
         maxLength={200}
@@ -107,6 +111,7 @@ function SortableImageCard({
 
       <button
         type="button"
+        disabled={disabled}
         onClick={onRemove}
         className={`${styles.smallBtn} ${styles.dangerBtn}`}
       >
@@ -118,13 +123,19 @@ function SortableImageCard({
 
 export function ImageUploader({ productId, images, onChange }: ImageUploaderProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const uploadInProgressRef = useRef(false);
   const [uploads, setUploads] = useState<UploadProgressItem[]>([]);
   const [error, setError] = useState('');
+  const [isUploading, setIsUploading] = useState(false);
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
 
   const handleFiles = async (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
+    if (uploadInProgressRef.current) {
+      setError('Wait for the current upload batch to finish before adding more images.');
+      return;
+    }
     setError('');
 
     const files = Array.from(fileList);
@@ -133,54 +144,121 @@ export function ImageUploader({ productId, images, onChange }: ImageUploaderProp
       return;
     }
 
-    const nextImages = [...images];
-
-    for (const file of files) {
+    const validationErrors: string[] = [];
+    const validFiles = files.filter((file) => {
       if (!ALLOWED_IMAGE_MIME_TYPES.includes(file.type as (typeof ALLOWED_IMAGE_MIME_TYPES)[number])) {
-        setError(`Unsupported file type "${file.name}". Use JPEG, PNG, WebP, or AVIF.`);
-        continue;
+        validationErrors.push(`Unsupported file type "${file.name}". Use JPEG, PNG, WebP, or AVIF.`);
+        return false;
       }
-      if (file.size > MAX_IMAGE_BYTES) {
-        setError(`"${file.name}" exceeds the 5 MB size limit.`);
-        continue;
+      if (file.size === 0 || file.size > MAX_IMAGE_BYTES) {
+        validationErrors.push(
+          file.size === 0
+            ? `"${file.name}" is empty. Choose another image.`
+            : `"${file.name}" exceeds the 5 MB size limit.`
+        );
+        return false;
+      }
+      return true;
+    });
+
+    if (validFiles.length === 0) {
+      setError(validationErrors.join(' '));
+      return;
+    }
+
+    uploadInProgressRef.current = true;
+    setIsUploading(true);
+    const batch = validFiles.map((file, index) => ({
+      file,
+      index,
+      id: `${file.name}-${Date.now()}-${index}`,
+    }));
+    setUploads((prev) => [
+      ...prev,
+      ...batch.map(({ file, id }) => ({ id, name: file.name, percent: 0 })),
+    ]);
+
+    const results: Array<ProductImageInput | null> = Array(validFiles.length).fill(null);
+    const uploadErrors: string[] = [];
+    let nextIndex = 0;
+
+    const uploadFile = async (file: File, uploadId: string): Promise<ProductImageInput> => {
+      const blob = await upload(file.name, file, {
+        access: 'public',
+        handleUploadUrl: '/api/admin/blob/upload',
+        clientPayload: JSON.stringify({
+          productId,
+          filename: file.name,
+          contentType: file.type,
+          size: file.size,
+        }),
+        onUploadProgress: ({ percentage }) => {
+          setUploads((prev) =>
+            prev.map((item) =>
+              item.id === uploadId ? { ...item, percent: Math.round(percentage) } : item
+            )
+          );
+        },
+      });
+
+      return {
+        url: blob.url,
+        blobPathname: blob.pathname,
+        altText: file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').slice(0, 200),
+        position: 0,
+      };
+    };
+
+    try {
+      const workers = Array.from({ length: Math.min(3, batch.length) }, async () => {
+        while (nextIndex < batch.length) {
+          const currentIndex = nextIndex++;
+          const { file, id, index } = batch[currentIndex];
+          try {
+            results[index] = await uploadFile(file, id);
+          } catch (uploadError) {
+            const uploadMessage =
+              uploadError instanceof Error ? uploadError.message.toLowerCase() : '';
+            const reason =
+              /private store|public access/.test(uploadMessage)
+                ? 'The configured Vercel Blob store is private. Product images need a public store; create or select one and update BLOB_READ_WRITE_TOKEN in Vercel and .env.local.'
+                : uploadError instanceof TypeError && /fetch/i.test(uploadError.message)
+                ? 'Could not reach Vercel Blob. Check the connection and Blob store, then retry.'
+                : 'Check the file and Vercel Blob configuration, then retry.';
+            uploadErrors[index] = `${file.name}: ${reason}`;
+            console.error('[Admin image upload] Upload failed', {
+              fileName: file.name,
+              errorType: uploadError instanceof Error ? uploadError.name : 'UnknownError',
+            });
+          }
+        }
+      });
+
+      await Promise.all(workers);
+      const successfulImages = results.filter(
+        (image): image is ProductImageInput => image !== null
+      );
+      if (successfulImages.length > 0) {
+        const nextImages = [...images, ...successfulImages].map((image, index) => ({
+          ...image,
+          position: index,
+        }));
+        onChange(nextImages);
       }
 
-      const uploadId = `${file.name}-${Date.now()}-${Math.random()}`;
-      setUploads((prev) => [...prev, { id: uploadId, name: file.name, percent: 5 }]);
-
-      try {
-        const blob = await upload(file.name, file, {
-          access: 'public',
-          handleUploadUrl: '/api/admin/blob/upload',
-          clientPayload: JSON.stringify({
-            productId,
-            filename: file.name,
-            contentType: file.type,
-            size: file.size,
-          }),
-          onUploadProgress: ({ percentage }) => {
-            setUploads((prev) =>
-              prev.map((u) => (u.id === uploadId ? { ...u, percent: Math.round(percentage) } : u))
-            );
-          },
-        });
-
-        nextImages.push({
-          url: blob.url,
-          blobPathname: blob.pathname,
-          altText: file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').slice(0, 200),
-          position: nextImages.length,
-        });
-        onChange(nextImages.map((img, idx) => ({ ...img, position: idx })));
-      } catch (err) {
-        setError(err instanceof Error ? err.message : `Failed to upload ${file.name}`);
-      } finally {
-        setUploads((prev) => prev.filter((u) => u.id !== uploadId));
-      }
+      setError(
+        [...validationErrors, ...uploadErrors.filter(Boolean)].join(' ') ||
+          (successfulImages.length > 0 ? '' : 'No images were uploaded. Please try again.')
+      );
+    } finally {
+      uploadInProgressRef.current = false;
+      setIsUploading(false);
+      setUploads((prev) => prev.filter((item) => !batch.some((entry) => entry.id === item.id)));
     }
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
+    if (isUploading) return;
     const { active, over } = event;
     if (!over || active.id === over.id) return;
 
@@ -196,6 +274,7 @@ export function ImageUploader({ productId, images, onChange }: ImageUploaderProp
   };
 
   const handleRemove = async (index: number) => {
+    if (isUploading) return;
     const target = images[index];
     const updated = images
       .filter((_, i) => i !== index)
@@ -210,11 +289,22 @@ export function ImageUploader({ productId, images, onChange }: ImageUploaderProp
     <div>
       <div
         className={styles.dropzone}
-        onClick={() => fileInputRef.current?.click()}
+        role="button"
+        tabIndex={isUploading ? -1 : 0}
+        aria-disabled={isUploading}
+        onClick={() => {
+          if (!isUploading) fileInputRef.current?.click();
+        }}
+        onKeyDown={(event) => {
+          if (!isUploading && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault();
+            fileInputRef.current?.click();
+          }
+        }}
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
           e.preventDefault();
-          void handleFiles(e.dataTransfer.files);
+          if (!isUploading) void handleFiles(e.dataTransfer.files);
         }}
       >
         <input
@@ -222,6 +312,7 @@ export function ImageUploader({ productId, images, onChange }: ImageUploaderProp
           type="file"
           multiple
           accept="image/jpeg,image/png,image/webp,image/avif"
+          disabled={isUploading}
           style={{ display: 'none' }}
           onChange={(e) => {
             void handleFiles(e.target.files);
@@ -229,7 +320,9 @@ export function ImageUploader({ productId, images, onChange }: ImageUploaderProp
           }}
         />
         <p style={{ margin: 0, fontWeight: 500 }}>
-          Click or drag product images here (JPEG, PNG, WebP, AVIF — max 5 MB, up to 12 images)
+          {isUploading
+            ? 'Uploading selected images…'
+            : 'Click or drag product images here (JPEG, PNG, WebP, AVIF — max 5 MB each, up to 12 images)'}
         </p>
         <p style={{ margin: '6px 0 0', fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
           Drag uploaded cards below to reorder. The first image is used as the primary thumbnail.
@@ -259,6 +352,7 @@ export function ImageUploader({ productId, images, onChange }: ImageUploaderProp
                   key={img.blobPathname}
                   image={img}
                   index={idx}
+                  disabled={isUploading}
                   onAltChange={(altText) => {
                     onChange(images.map((item, i) => (i === idx ? { ...item, altText } : item)));
                   }}

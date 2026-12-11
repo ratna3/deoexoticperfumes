@@ -152,6 +152,42 @@
   margin-bottom: var(--space-xl);
 }
 
+.productDescription {
+  color: var(--ink);
+}
+
+.productDescription ul,
+.productDescription ol {
+  margin: 0.75rem 0;
+  padding-left: 1.5rem;
+}
+
+.productDescription ul {
+  list-style: disc;
+}
+
+.productDescription ol {
+  list-style: decimal;
+}
+
+.productDescription li {
+  padding-left: 0.25rem;
+  margin: 0.3rem 0;
+}
+
+.productDescription blockquote {
+  margin: 1rem 0;
+  padding-left: 1rem;
+  border-left: 2px solid var(--accent);
+  color: var(--ink-soft);
+}
+
+.productDescription hr {
+  margin: 1rem 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
 .priceRow {
   display: flex;
   flex-wrap: wrap;

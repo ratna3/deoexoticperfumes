@@ -220,15 +220,31 @@
 .editorToolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  align-items: center;
+  gap: 8px;
   padding: 10px;
   border-bottom: 1px solid var(--border);
   background: var(--ground-field);
 }
 
+.editorToolbarGroup {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-right: 8px;
+  border-right: 1px solid var(--border);
+}
+
+.editorToolbarGroup:last-child {
+  padding-right: 0;
+  border-right: 0;
+}
+
 .editorBtn {
-  padding: 5px 9px;
-  font-size: 0.78rem;
+  min-height: 32px;
+  padding: 5px 8px;
+  font-size: 0.82rem;
   border-radius: 4px;
   border: 1px solid var(--border);
   background: var(--ground-raised);
@@ -236,10 +252,44 @@
   cursor: pointer;
 }
 
+.editorBtn:hover:not(:disabled) {
+  border-color: var(--border-hover);
+  color: var(--ink);
+}
+
+.editorBtn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
 .editorBtnActive {
   border-color: var(--accent);
   color: var(--accent);
   background: rgba(196, 132, 29, 0.14);
+}
+
+.editorToolbar select {
+  min-height: 32px;
+  max-width: 190px;
+}
+
+.editorColorControl {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 6px;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}
+
+.editorColorControl input {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
 }
 
 .editorSurface {
@@ -249,11 +299,92 @@
   color: var(--ink);
   font-size: 0.95rem;
   line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.editorHint {
+  max-width: none;
+  padding: 0 16px 12px;
+  color: var(--ink-muted);
+  background: var(--ground);
+  font-size: 0.78rem;
 }
 
 .editorSurface :global(.ProseMirror) {
   outline: none;
   min-height: 210px;
+}
+
+.editorSurface :global(.ProseMirror ul),
+.editorSurface :global(ul) {
+  list-style: disc;
+  padding-left: 1.6rem;
+  margin: 0.65rem 0;
+}
+
+.editorSurface :global(.ProseMirror ol),
+.editorSurface :global(ol) {
+  list-style: decimal;
+  padding-left: 1.6rem;
+  margin: 0.65rem 0;
+}
+
+.editorSurface :global(.ProseMirror li),
+.editorSurface :global(li) {
+  padding-left: 0.2rem;
+  margin: 0.2rem 0;
+}
+
+.editorSurface :global(.ProseMirror blockquote),
+.editorSurface :global(blockquote) {
+  margin: 0.8rem 0;
+  padding-left: 1rem;
+  border-left: 2px solid var(--accent);
+  color: var(--ink-soft);
+}
+
+.editorSurface :global(.ProseMirror hr),
+.editorSurface :global(hr) {
+  margin: 1rem 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.editorSurface :global(.ProseMirror h1),
+.editorSurface :global(h1) {
+  margin: 0.8rem 0 0.45rem;
+  font-size: 1.7rem;
+  line-height: 1.2;
+}
+
+.editorSurface :global(.ProseMirror h2),
+.editorSurface :global(h2) {
+  margin: 0.75rem 0 0.4rem;
+  font-size: 1.4rem;
+  line-height: 1.25;
+}
+
+.editorSurface :global(.ProseMirror h3),
+.editorSurface :global(h3) {
+  margin: 0.65rem 0 0.35rem;
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+
+.editorSurface :global(a) {
+  color: var(--accent-hover);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.dropzone:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.dropzone[aria-disabled='true'] {
+  cursor: progress;
+  opacity: 0.7;
 }
 
 .dropzone {

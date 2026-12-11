@@ -1,7 +1,5 @@
 import sanitizeHtml from 'sanitize-html';
-
-const ALLOWED_FONT_FAMILY_REGEX =
-  /^(?:'?(?:Cinzel|Georgia|Playfair Display|Inter|Cormorant Garamond|serif|sans-serif|monospace)'?(?:\s*,\s*'?(?:Cinzel|Georgia|Playfair Display|Inter|Cormorant Garamond|serif|sans-serif|monospace)'?)*)$/i;
+import { SAFE_PRODUCT_FONT_FAMILY } from './product-fonts';
 
 const ALLOWED_COLOR_REGEX =
   /^(?:#[0-9a-fA-F]{3,8}|rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)|rgba\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*(?:0|1|0?\.\d+)\s*\))$/;
@@ -33,6 +31,7 @@ export function sanitizeProductHtml(dirtyHtml: string): string {
       'a',
       'span',
       'mark',
+      'hr',
     ],
     allowedAttributes: {
       a: ['href', 'target', 'rel'],
@@ -54,7 +53,7 @@ export function sanitizeProductHtml(dirtyHtml: string): string {
     },
     allowedStyles: {
       '*': {
-        'font-family': [ALLOWED_FONT_FAMILY_REGEX],
+        'font-family': [SAFE_PRODUCT_FONT_FAMILY],
         'font-size': [/^(?:1[0-9]|[2-4][0-9]|5[0-9]|6[0-4])px$|^(?:0\.\d+|[1-3](?:\.\d+)?)(?:rem|em)$/],
         color: [ALLOWED_COLOR_REGEX],
         'background-color': [ALLOWED_COLOR_REGEX],

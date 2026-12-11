@@ -264,7 +264,10 @@ export default function ProductDetailClient({ product }) {
                 {activeTab === 'story' && (
                   <div className={styles.tabPane}>
                     {product.descriptionHtml ? (
-                      <div dangerouslySetInnerHTML={{ __html: product.descriptionHtml }} />
+                      <div
+                        className={styles.productDescription}
+                        dangerouslySetInnerHTML={{ __html: product.descriptionHtml }}
+                      />
                     ) : (
                       <p>{product.story || product.description}</p>
                     )}
