@@ -183,7 +183,7 @@ export const bulkProductActionSchema = z
       .refine((ids) => new Set(ids).size === ids.length, {
         message: 'Duplicate product IDs are not allowed',
       }),
-    action: z.enum(['publish', 'archive', 'delete']),
+    action: z.enum(['publish', 'archive']),
   })
   .strict();
 

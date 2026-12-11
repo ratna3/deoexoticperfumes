@@ -9,6 +9,7 @@ import { auditLogs, productImages, products, productVariants } from '@/src/db/sc
 import { requireAdminSession, UnauthorizedAdminError } from '@/src/lib/admin-auth';
 import { checkRateLimit } from '@/src/lib/rate-limit';
 import { sanitizeProductHtml } from '@/src/lib/sanitize';
+import { logServerError } from '@/src/lib/server-errors';
 import { safeDeleteBlobs, verifyBlobImageMagicBytes } from '@/src/lib/blob-verify';
 import {
   bulkProductActionSchema,
@@ -32,6 +33,7 @@ function revalidateStorefrontAndAdmin(slug?: string) {
   revalidatePath('/admin/audit');
   revalidatePath('/shop');
   revalidatePath('/');
+  revalidatePath('/api/products');
   if (slug) {
     revalidatePath(`/product/${slug}`);
   }
@@ -222,12 +224,12 @@ export async function saveProductAction(
     if (error instanceof Error && error.message === 'PRODUCT_NOT_FOUND') {
       return { ok: false, error: 'Product not found.' };
     }
-    console.error('[Admin] saveProductAction failed:', error instanceof Error ? error.message : 'unknown');
+    logServerError('[Admin] saveProductAction failed:', error);
     return { ok: false, error: 'Unable to save product. Please try again.' };
   }
 }
 
-export async function deleteProductAction(rawId: unknown): Promise<ActionResult> {
+export async function archiveProductAction(rawId: unknown): Promise<ActionResult> {
   try {
     const admin = await requireAdminSession();
     const rate = await checkRateLimit(`admin-mut:${admin.email}`, 30, 60_000);
@@ -242,12 +244,11 @@ export async function deleteProductAction(rawId: unknown): Promise<ActionResult>
 
     const db = getDb();
     const ip = await getClientIp();
-    let blobUrls: string[] = [];
     let slug = '';
 
     await db.transaction(async (tx) => {
       const [existing] = await tx
-        .select()
+        .select({ id: products.id, slug: products.slug, title: products.title })
         .from(products)
         .where(eq(products.id, parsedId.data))
         .limit(1);
@@ -257,17 +258,14 @@ export async function deleteProductAction(rawId: unknown): Promise<ActionResult>
       }
 
       slug = existing.slug;
-      const imgs = await tx
-        .select({ url: productImages.url })
-        .from(productImages)
-        .where(eq(productImages.productId, existing.id));
-      blobUrls = imgs.map((i) => i.url);
-
-      await tx.delete(products).where(eq(products.id, existing.id));
+      await tx
+        .update(products)
+        .set({ status: 'archived', updatedAt: new Date() })
+        .where(eq(products.id, existing.id));
 
       await tx.insert(auditLogs).values({
         adminEmail: admin.email,
-        action: 'delete',
+        action: 'archive',
         entity: 'product',
         entityId: existing.id,
         diff: { title: existing.title, slug: existing.slug },
@@ -275,7 +273,6 @@ export async function deleteProductAction(rawId: unknown): Promise<ActionResult>
       });
     });
 
-    await safeDeleteBlobs(blobUrls);
     revalidateStorefrontAndAdmin(slug);
     return { ok: true, data: undefined };
   } catch (error) {
@@ -285,8 +282,8 @@ export async function deleteProductAction(rawId: unknown): Promise<ActionResult>
     if (error instanceof Error && error.message === 'PRODUCT_NOT_FOUND') {
       return { ok: false, error: 'Product not found.' };
     }
-    console.error('[Admin] deleteProductAction failed:', error instanceof Error ? error.message : 'unknown');
-    return { ok: false, error: 'Unable to delete product.' };
+    logServerError('[Admin] archiveProductAction failed:', error);
+    return { ok: false, error: 'Unable to archive product. Please try again.' };
   }
 }
 
@@ -374,6 +371,7 @@ export async function duplicateProductAction(
     if (error instanceof UnauthorizedAdminError) {
       return { ok: false, error: error.message };
     }
+    logServerError('[Admin] duplicateProductAction failed:', error);
     return { ok: false, error: 'Unable to duplicate product.' };
   }
 }
@@ -394,28 +392,17 @@ export async function bulkProductAction(rawInput: unknown): Promise<ActionResult
     const { ids, action } = parsed.data;
     const db = getDb();
     const ip = await getClientIp();
-    let blobUrlsToDelete: string[] = [];
 
     await db.transaction(async (tx) => {
-      if (action === 'delete') {
-        const imgs = await tx
-          .select({ url: productImages.url })
-          .from(productImages)
-          .where(inArray(productImages.productId, ids));
-        blobUrlsToDelete = imgs.map((i) => i.url);
-
-        await tx.delete(products).where(inArray(products.id, ids));
-      } else {
-        const nextStatus = action === 'publish' ? 'published' : 'archived';
-        await tx
-          .update(products)
-          .set({ status: nextStatus, updatedAt: new Date() })
-          .where(inArray(products.id, ids));
-      }
+      const nextStatus = action === 'publish' ? 'published' : 'archived';
+      await tx
+        .update(products)
+        .set({ status: nextStatus, updatedAt: new Date() })
+        .where(inArray(products.id, ids));
 
       await tx.insert(auditLogs).values({
         adminEmail: admin.email,
-        action: `bulk_${action}`,
+        action: action === 'archive' ? 'bulk_archive' : 'bulk_publish',
         entity: 'product',
         entityId: ids.join(',').slice(0, 200),
         diff: { count: ids.length, action },
@@ -423,17 +410,13 @@ export async function bulkProductAction(rawInput: unknown): Promise<ActionResult
       });
     });
 
-    if (blobUrlsToDelete.length > 0) {
-      await safeDeleteBlobs(blobUrlsToDelete);
-    }
-
     revalidateStorefrontAndAdmin();
     return { ok: true, data: undefined };
   } catch (error) {
     if (error instanceof UnauthorizedAdminError) {
       return { ok: false, error: error.message };
     }
-    console.error('[Admin] bulkProductAction failed:', error instanceof Error ? error.message : 'unknown');
+    logServerError('[Admin] bulkProductAction failed:', error);
     return { ok: false, error: 'Unable to apply bulk action.' };
   }
 }
@@ -456,6 +439,7 @@ export async function deleteOrphanBlobAction(rawUrl: unknown): Promise<ActionRes
     if (error instanceof UnauthorizedAdminError) {
       return { ok: false, error: error.message };
     }
-    return { ok: false, error: 'Unable to remove image.' };
+    logServerError('[Admin] deleteOrphanBlobAction failed:', error);
+    return { ok: false, error: 'Unable to remove image. Please try again.' };
   }
 }

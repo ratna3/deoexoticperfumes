@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getVerifiedAdminSession } from '@/src/lib/admin-auth';
 import { getAdminProductsList } from '@/src/lib/admin-queries';
+import { logServerError } from '@/src/lib/server-errors';
 import { ProductsTable } from '@/components/admin/products-table';
 import styles from './admin.module.css';
 
@@ -29,14 +30,15 @@ export default async function AdminProductsPage({
   let data;
   try {
     data = await getAdminProductsList(queryInput);
-  } catch {
-    console.error('[Admin] Unable to load catalog products');
+  } catch (error) {
+    logServerError('[Admin] Unable to load catalog products:', error);
     return (
       <div role="alert" className={styles.card}>
         <h1 className={styles.pageTitle}>Catalog unavailable</h1>
         <p>
           The admin account is signed in, but the product catalog could not be loaded.
-          Check the database connection and apply the pending database migrations.
+          Refresh the page. If the problem continues, contact support; technical details
+          have been recorded on the server.
         </p>
       </div>
     );

@@ -121,7 +121,14 @@ export function ProductForm({ initialData }: { initialData?: InitialProductData 
     }
 
     setSubmitting(true);
-    const result = await saveProductAction(clientCheck.data);
+    let result;
+    try {
+      result = await saveProductAction(clientCheck.data);
+    } catch {
+      setSubmitting(false);
+      showToast('Unable to save product. Please try again.');
+      return;
+    }
     setSubmitting(false);
 
     if (!result.ok) {

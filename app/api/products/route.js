@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getDbProducts } from '../../lib/db';
+import { logServerError } from '../../../src/lib/server-errors';
 
 export async function GET(request) {
   try {
@@ -24,7 +25,7 @@ export async function GET(request) {
       }
     );
   } catch (error) {
-    console.error('Product catalogue request failed:', error);
+    logServerError('Product catalogue request failed:', error);
     return NextResponse.json(
       { success: false, error: 'Unable to load products right now.' },
       { status: 500 }

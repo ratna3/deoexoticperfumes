@@ -8,6 +8,7 @@ import {
   blobClientPayloadSchema,
 } from '@/src/lib/validation/blob';
 import { verifyBlobImageMagicBytes } from '@/src/lib/blob-verify';
+import { logServerError } from '@/src/lib/server-errors';
 
 export async function POST(request: Request): Promise<NextResponse> {
   let body: HandleUploadBody;
@@ -64,6 +65,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     if (error instanceof UnauthorizedAdminError) {
       return NextResponse.json({ error: error.message }, { status: error.statusCode });
     }
+    logServerError('[Admin] Blob upload failed:', error);
     return NextResponse.json(
       { error: 'Unable to process image upload' },
       { status: 400 }

@@ -5,8 +5,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
+  archiveProductAction,
   bulkProductAction,
-  deleteProductAction,
   duplicateProductAction,
 } from '@/app/admin/actions';
 import styles from '@/app/admin/admin.module.css';
@@ -94,48 +94,45 @@ export function ProductsTable({
     router.refresh();
   };
 
-  const handleDelete = (item: ProductListItem) => {
+  const handleArchive = (item: ProductListItem) => {
     setTypedConfirm('');
     setConfirmModal({
-      title: `Delete "${item.title}"`,
-      message: 'This permanently deletes the product, all variants, and all Vercel Blob images. Type DELETE to confirm.',
-      confirmText: 'DELETE',
+      title: `Archive "${item.title}"`,
+      message: 'This hides the product from the shop but keeps its record, variants, images, and order history. Type ARCHIVE to confirm.',
+      confirmText: 'ARCHIVE',
       onConfirm: async () => {
         const snapshot = items;
-        setItems((prev) => prev.filter((p) => p.id !== item.id));
-        const res = await deleteProductAction(item.id);
+        setItems((prev) =>
+          prev.map((product) =>
+            product.id === item.id ? { ...product, status: 'archived' } : product
+          )
+        );
+        const res = await archiveProductAction(item.id);
         if (!res.ok) {
           setItems(snapshot);
           showToast(res.error);
           return;
         }
-        showToast('Product deleted.');
+        showToast('Product archived.');
         router.refresh();
       },
     });
   };
 
-  const handleBulk = (action: 'publish' | 'archive' | 'delete') => {
+  const handleBulk = (action: 'publish' | 'archive') => {
     if (selectedIds.length === 0) return;
     const ids = [...selectedIds];
     setTypedConfirm('');
     setConfirmModal({
       title: `Bulk ${action} (${ids.length} products)`,
-      message:
-        action === 'delete'
-          ? 'This permanently deletes all selected products and their Blob images. Type DELETE to confirm.'
-          : `Type CONFIRM to ${action} ${ids.length} selected product(s).`,
-      confirmText: action === 'delete' ? 'DELETE' : 'CONFIRM',
+      message: `Type CONFIRM to ${action} ${ids.length} selected product(s).`,
+      confirmText: 'CONFIRM',
       onConfirm: async () => {
         const snapshot = items;
-        if (action === 'delete') {
-          setItems((prev) => prev.filter((p) => !ids.includes(p.id)));
-        } else {
-          const nextStatus = action === 'publish' ? 'published' : 'archived';
-          setItems((prev) =>
-            prev.map((p) => (ids.includes(p.id) ? { ...p, status: nextStatus } : p))
-          );
-        }
+        const nextStatus = action === 'publish' ? 'published' : 'archived';
+        setItems((prev) =>
+          prev.map((p) => (ids.includes(p.id) ? { ...p, status: nextStatus } : p))
+        );
         setSelectedIds([]);
         const res = await bulkProductAction({ ids, action });
         if (!res.ok) {
@@ -217,13 +214,6 @@ export function ProductsTable({
             </button>
             <button type="button" className={styles.smallBtn} onClick={() => handleBulk('archive')}>
               Bulk Archive
-            </button>
-            <button
-              type="button"
-              className={`${styles.smallBtn} ${styles.dangerBtn}`}
-              onClick={() => handleBulk('delete')}
-            >
-              Bulk Delete
             </button>
           </div>
         )}
@@ -319,10 +309,10 @@ export function ProductsTable({
                         </button>
                         <button
                           type="button"
-                          className={`${styles.smallBtn} ${styles.dangerBtn}`}
-                          onClick={() => handleDelete(item)}
+                          className={styles.smallBtn}
+                          onClick={() => handleArchive(item)}
                         >
-                          Delete
+                          Archive
                         </button>
                       </div>
                     </td>

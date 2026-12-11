@@ -4,6 +4,7 @@ import { getDbProducts, createDbOrder } from '../../lib/db';
 import { PAYMENT_METHODS } from '../../data/payment-methods';
 import { products as staticProducts } from '../../data/products';
 import { ATTARS, BASE_ATTAR_PRICE, PACKAGING_TIERS } from '../../../lib/data/scents';
+import { logServerError } from '../../../src/lib/server-errors';
 
 const MAX_ORDER_ITEMS = 50;
 const MAX_ITEM_QUANTITY = 100;
@@ -200,10 +201,7 @@ export async function POST(request) {
       contactEmail: 'deoexoticattalko@gmail.com'
     });
   } catch (error) {
-    console.error(
-      'Checkout request failed:',
-      error instanceof Error ? error.name : 'UnknownError'
-    );
+    logServerError('Checkout request failed:', error);
     return NextResponse.json(
       { success: false, message: 'Unable to place your order right now. Please try again.' },
       { status: 500 }

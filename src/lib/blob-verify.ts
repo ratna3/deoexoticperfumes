@@ -2,6 +2,7 @@ import 'server-only';
 import { del } from '@vercel/blob';
 import { detectImageMimeFromMagicBytes } from '@/src/lib/validation/blob';
 import { isValidBlobUrl } from '@/src/lib/validation/product';
+import { logServerError } from '@/src/lib/server-errors';
 
 export async function verifyBlobImageMagicBytes(url: string): Promise<boolean> {
   if (!isValidBlobUrl(url)) {
@@ -15,6 +16,7 @@ export async function verifyBlobImageMagicBytes(url: string): Promise<boolean> {
     });
 
     if (!response.ok) {
+      console.error('[Blob] Image signature check returned a non-success status:', response.status);
       return false;
     }
 
@@ -28,7 +30,8 @@ export async function verifyBlobImageMagicBytes(url: string): Promise<boolean> {
     }
 
     return true;
-  } catch {
+  } catch (error) {
+    logServerError('[Blob] Image signature verification failed:', error);
     return false;
   }
 }
@@ -40,6 +43,6 @@ export async function safeDeleteBlobs(urls: string[]): Promise<void> {
   try {
     await del(validUrls);
   } catch (error) {
-    console.warn('[Blob] Failed to delete one or more blobs:', error instanceof Error ? error.message : 'unknown');
+    logServerError('[Blob] Failed to delete one or more blobs:', error);
   }
 }

@@ -4,18 +4,19 @@ import { drizzle } from 'drizzle-orm/neon-http';
 import { and, asc, desc, eq } from 'drizzle-orm';
 import * as schema from '../../src/db/schema';
 import { sanitizeProductHtml } from '../../src/lib/sanitize';
+import { logServerError } from '../../src/lib/server-errors';
 import { products as fallbackProducts } from '../data/products';
 
 let sqlClient = null;
 
 export function getDb() {
-  if (process.env.DATABASE_URL) {
-    if (!sqlClient) {
-      sqlClient = neon(process.env.DATABASE_URL);
-    }
-    return sqlClient;
+  if (!process.env.DATABASE_URL) {
+    throw new Error('DATABASE_URL environment variable is not configured');
   }
-  return null;
+  if (!sqlClient) {
+    sqlClient = neon(process.env.DATABASE_URL);
+  }
+  return sqlClient;
 }
 
 function mapDbProductToStorefront(product, images, variants, fallbackMatch) {
@@ -78,64 +79,21 @@ function mapDbProductToStorefront(product, images, variants, fallbackMatch) {
 
 export async function getDbProducts(category = null) {
   const sql = getDb();
-  if (sql) {
-    try {
-      const db = drizzle(sql, { schema });
-      const conditions = [eq(schema.products.status, 'published')];
-      if (category && category !== 'All') {
-        conditions.push(eq(schema.products.category, category));
-      }
-
-      const rows = await db
-        .select()
-        .from(schema.products)
-        .where(and(...conditions))
-        .orderBy(desc(schema.products.featured), asc(schema.products.createdAt));
-
-      if (rows.length > 0) {
-        const mapped = await Promise.all(
-          rows.map(async (product) => {
-            const [images, variants] = await Promise.all([
-              db
-                .select()
-                .from(schema.productImages)
-                .where(eq(schema.productImages.productId, product.id))
-                .orderBy(asc(schema.productImages.position)),
-              db
-                .select()
-                .from(schema.productVariants)
-                .where(eq(schema.productVariants.productId, product.id))
-                .orderBy(asc(schema.productVariants.position)),
-            ]);
-            const fallbackMatch = fallbackProducts.find((p) => p.id === product.slug);
-            return mapDbProductToStorefront(product, images, variants, fallbackMatch);
-          })
-        );
-        return mapped;
-      }
-    } catch (error) {
-      console.warn('Neon DB query failed, falling back to static catalogue:', error.message);
+  try {
+    const db = drizzle(sql, { schema });
+    const conditions = [eq(schema.products.status, 'published')];
+    if (category && category !== 'All') {
+      conditions.push(eq(schema.products.category, category));
     }
-  }
 
-  if (category && category !== 'All') {
-    return fallbackProducts.filter((p) => p.category.toLowerCase() === category.toLowerCase());
-  }
-  return fallbackProducts;
-}
+    const rows = await db
+      .select()
+      .from(schema.products)
+      .where(and(...conditions))
+      .orderBy(desc(schema.products.featured), asc(schema.products.createdAt));
 
-export async function getDbProductById(id) {
-  const sql = getDb();
-  if (sql) {
-    try {
-      const db = drizzle(sql, { schema });
-      const [product] = await db
-        .select()
-        .from(schema.products)
-        .where(and(eq(schema.products.slug, id), eq(schema.products.status, 'published')))
-        .limit(1);
-
-      if (product) {
+    return await Promise.all(
+      rows.map(async (product) => {
         const [images, variants] = await Promise.all([
           db
             .select()
@@ -150,19 +108,50 @@ export async function getDbProductById(id) {
         ]);
         const fallbackMatch = fallbackProducts.find((p) => p.id === product.slug);
         return mapDbProductToStorefront(product, images, variants, fallbackMatch);
-      }
-    } catch (error) {
-      console.warn('Neon DB query failed for product ' + id, error.message);
-    }
+      })
+    );
+  } catch (error) {
+    logServerError('[Catalog] Unable to load published products:', error);
+    throw new Error('Unable to load product catalogue.');
   }
-  return fallbackProducts.find((p) => p.id === id) || null;
+}
+
+export async function getDbProductById(id) {
+  const sql = getDb();
+  try {
+    const db = drizzle(sql, { schema });
+    const [product] = await db
+      .select()
+      .from(schema.products)
+      .where(and(eq(schema.products.slug, id), eq(schema.products.status, 'published')))
+      .limit(1);
+
+    if (!product) {
+      return null;
+    }
+
+    const [images, variants] = await Promise.all([
+      db
+        .select()
+        .from(schema.productImages)
+        .where(eq(schema.productImages.productId, product.id))
+        .orderBy(asc(schema.productImages.position)),
+      db
+        .select()
+        .from(schema.productVariants)
+        .where(eq(schema.productVariants.productId, product.id))
+        .orderBy(asc(schema.productVariants.position)),
+    ]);
+    const fallbackMatch = fallbackProducts.find((p) => p.id === product.slug);
+    return mapDbProductToStorefront(product, images, variants, fallbackMatch);
+  } catch (error) {
+    logServerError('[Catalog] Unable to load product details:', error);
+    throw new Error('Unable to load product details.');
+  }
 }
 
 export async function createDbOrder(orderData) {
   const sql = getDb();
-  if (!sql) {
-    throw new Error('Order storage is not configured');
-  }
 
   const orderId = `DEO-${randomUUID()}`;
   await sql`

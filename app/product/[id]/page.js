@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import { products, getProductById } from '../../data/products';
+import { products } from '../../data/products';
 import { getDbProductById } from '../../lib/db';
 import { ProductDetailSkeleton } from '../../components/Skeleton';
 import ProductDetailClient from './ProductDetailClient';
@@ -15,7 +15,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
-  const product = (await getDbProductById(id)) || getProductById(id);
+  const product = await getDbProductById(id);
 
   if (!product) {
     return {
@@ -59,7 +59,7 @@ export async function generateMetadata({ params }) {
 
 export default async function ProductDetailPage({ params }) {
   const { id } = await params;
-  const product = (await getDbProductById(id)) || getProductById(id);
+  const product = await getDbProductById(id);
 
   if (!product) {
     notFound();
