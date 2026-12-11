@@ -1,5 +1,6 @@
 import { defineConfig } from 'drizzle-kit';
 import { loadEnvConfig } from '@next/env';
+import { getDatabaseUrl } from './src/db/connection-url';
 
 loadEnvConfig(process.cwd());
 
@@ -8,7 +9,7 @@ export default defineConfig({
   out: './drizzle',
   dialect: 'postgresql',
   dbCredentials: {
-    url: process.env.DATABASE_URL || '',
+    url: getDatabaseUrl() || '',
   },
   strict: true,
   verbose: true,

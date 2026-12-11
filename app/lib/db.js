@@ -3,6 +3,7 @@ import { neon } from '@neondatabase/serverless';
 import { drizzle } from 'drizzle-orm/neon-http';
 import { and, asc, desc, eq } from 'drizzle-orm';
 import * as schema from '../../src/db/schema';
+import { getDatabaseUrl } from '../../src/db/connection-url';
 import { sanitizeProductHtml } from '../../src/lib/sanitize';
 import { logServerError } from '../../src/lib/server-errors';
 import { products as fallbackProducts } from '../data/products';
@@ -10,11 +11,12 @@ import { products as fallbackProducts } from '../data/products';
 let sqlClient = null;
 
 export function getDb() {
-  if (!process.env.DATABASE_URL) {
-    throw new Error('DATABASE_URL environment variable is not configured');
+  const databaseUrl = getDatabaseUrl();
+  if (!databaseUrl) {
+    throw new Error('DATABASE_URL or DEO_DATABASE_URL environment variable is not configured');
   }
   if (!sqlClient) {
-    sqlClient = neon(process.env.DATABASE_URL);
+    sqlClient = neon(databaseUrl);
   }
   return sqlClient;
 }

@@ -1,8 +1,9 @@
 import 'server-only';
 import { z } from 'zod';
+import { getDatabaseUrl } from './db/connection-url';
 
 const serverEnvSchema = z.object({
-  DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
+  DATABASE_URL: z.string().min(1, 'DATABASE_URL or DEO_DATABASE_URL is required'),
   NEON_PROJECT_ID: z.string().min(1, 'NEON_PROJECT_ID is required').optional(),
   AUTH_SECRET: z.string().min(16, 'AUTH_SECRET must be at least 16 characters'),
   AUTH_URL: z.string().url('AUTH_URL must be a valid URL').optional(),
@@ -23,7 +24,7 @@ export function getServerEnv(): ServerEnv {
   if (cachedEnv) return cachedEnv;
 
   const parsed = serverEnvSchema.safeParse({
-    DATABASE_URL: process.env.DATABASE_URL,
+    DATABASE_URL: getDatabaseUrl(),
     NEON_PROJECT_ID: process.env.NEON_PROJECT_ID,
     AUTH_SECRET: process.env.AUTH_SECRET,
     AUTH_URL: process.env.AUTH_URL || undefined,
