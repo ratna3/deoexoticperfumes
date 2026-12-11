@@ -5,6 +5,8 @@ import { getDbProductById } from '../../lib/db';
 import { ProductDetailSkeleton } from '../../components/Skeleton';
 import ProductDetailClient from './ProductDetailClient';
 
+export const dynamic = 'force-dynamic';
+
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://deoexoticperfumes.vercel.app';
 
 export function generateStaticParams() {

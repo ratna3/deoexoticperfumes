@@ -9,6 +9,8 @@ import { FragranceFinderForm } from '@/components/finder/fragrance-finder-form';
 import { getDbProducts } from './lib/db';
 import styles from './page.module.css';
 
+export const dynamic = 'force-dynamic';
+
 export const metadata = {
   title: 'Handcrafted Luxury Attars & Exotic Perfumes',
   description: 'Experience pure, alcohol-free Indian attars, rare oud perfumes, and natural dhoop cones hydro-distilled in traditional copper degs by Deo Exotic.',
