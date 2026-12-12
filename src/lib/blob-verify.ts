@@ -2,6 +2,7 @@ import 'server-only';
 import { del } from '@vercel/blob';
 import { detectImageMimeFromMagicBytes } from '@/src/lib/validation/blob';
 import { isValidBlobUrl } from '@/src/lib/validation/product';
+import { getBlobReadWriteToken } from '@/src/lib/blob-token';
 import { logServerError } from '@/src/lib/server-errors';
 
 export async function verifyBlobImageMagicBytes(url: string): Promise<boolean> {
@@ -41,7 +42,8 @@ export async function safeDeleteBlobs(urls: string[]): Promise<void> {
   if (validUrls.length === 0) return;
 
   try {
-    await del(validUrls);
+    const token = getBlobReadWriteToken();
+    await del(validUrls, token ? { token } : {});
   } catch (error) {
     logServerError('[Blob] Failed to delete one or more blobs:', error);
   }

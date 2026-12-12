@@ -1,6 +1,7 @@
 import 'server-only';
 import { z } from 'zod';
 import { getDatabaseUrl } from './db/connection-url';
+import { getBlobReadWriteToken } from './lib/blob-token';
 
 const serverEnvSchema = z.object({
   DATABASE_URL: z.string().min(1, 'DATABASE_URL or DEO_DATABASE_URL is required'),
@@ -11,7 +12,9 @@ const serverEnvSchema = z.object({
   AUTH_GOOGLE_ID: z.string().min(1, 'AUTH_GOOGLE_ID is required'),
   AUTH_GOOGLE_SECRET: z.string().min(1, 'AUTH_GOOGLE_SECRET is required'),
   ADMIN_EMAILS: z.string().min(1, 'ADMIN_EMAILS is required'),
-  BLOB_READ_WRITE_TOKEN: z.string().min(1, 'BLOB_READ_WRITE_TOKEN is required'),
+  BLOB_READ_WRITE_TOKEN: z
+    .string()
+    .min(1, 'EXOTIC_READ_WRITE_TOKEN or BLOB_READ_WRITE_TOKEN is required'),
   UPSTASH_REDIS_REST_URL: z.string().optional(),
   UPSTASH_REDIS_REST_TOKEN: z.string().optional(),
 });
@@ -32,7 +35,7 @@ export function getServerEnv(): ServerEnv {
     AUTH_GOOGLE_ID: process.env.AUTH_GOOGLE_ID,
     AUTH_GOOGLE_SECRET: process.env.AUTH_GOOGLE_SECRET,
     ADMIN_EMAILS: process.env.ADMIN_EMAILS,
-    BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN,
+    BLOB_READ_WRITE_TOKEN: getBlobReadWriteToken(),
     UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL,
     UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
   });

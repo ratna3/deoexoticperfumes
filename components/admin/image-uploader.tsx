@@ -221,7 +221,7 @@ export function ImageUploader({ productId, images, onChange }: ImageUploaderProp
               uploadError instanceof Error ? uploadError.message.toLowerCase() : '';
             const reason =
               /private store|public access/.test(uploadMessage)
-                ? 'The configured Vercel Blob store is private. Product images need a public store; create or select one and update BLOB_READ_WRITE_TOKEN in Vercel and .env.local.'
+                ? 'The configured Vercel Blob store is private. Product images need a public store; create or select one and update EXOTIC_READ_WRITE_TOKEN (or BLOB_READ_WRITE_TOKEN) in Vercel and .env.local.'
                 : uploadError instanceof TypeError && /fetch/i.test(uploadError.message)
                 ? 'Could not reach Vercel Blob. Check the connection and Blob store, then retry.'
                 : 'Check the file and Vercel Blob configuration, then retry.';

@@ -27,7 +27,7 @@ try {
     /\bnpg_[A-Za-z0-9_-]{8,}/,
     /\bGOCSPX-[A-Za-z0-9_-]{8,}/,
     /\bvercel_blob_rw_[A-Za-z0-9_-]{10,}/,
-    /^(?:\+).*?(?:AUTH_SECRET|AUTH_GOOGLE_SECRET|BLOB_READ_WRITE_TOKEN)=[^\s#]+/m,
+    /^(?:\+).*?(?:AUTH_SECRET|AUTH_GOOGLE_SECRET|EXOTIC_READ_WRITE_TOKEN|BLOB_READ_WRITE_TOKEN)=[^\s#]+/m,
   ];
 
   for (const pattern of secretPatterns) {

@@ -8,6 +8,7 @@ import {
   blobClientPayloadSchema,
 } from '@/src/lib/validation/blob';
 import { verifyBlobImageMagicBytes } from '@/src/lib/blob-verify';
+import { getBlobReadWriteToken } from '@/src/lib/blob-token';
 import { logServerError } from '@/src/lib/server-errors';
 
 export async function POST(request: Request): Promise<NextResponse> {
@@ -22,7 +23,8 @@ export async function POST(request: Request): Promise<NextResponse> {
     return NextResponse.json({ error: 'Unable to verify admin access' }, { status: 500 });
   }
 
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+  const blobToken = getBlobReadWriteToken();
+  if (!blobToken) {
     return NextResponse.json(
       { error: 'Image uploads are not configured. Connect a Vercel Blob store to this project.' },
       { status: 503 }
@@ -40,6 +42,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     const jsonResponse = await handleUpload({
       body,
       request,
+      token: blobToken,
       onBeforeGenerateToken: async (_pathname, clientPayload) => {
         const rate = await checkRateLimit(`blob:${admin.email}`, 40, 60_000);
         if (!rate.allowed) {

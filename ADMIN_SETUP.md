@@ -14,7 +14,7 @@ Set these in `.env.local` for local development and in **Vercel Dashboard -> Pro
 | `AUTH_GOOGLE_ID` | Google OAuth Client ID | Google OAuth Client ID |
 | `AUTH_GOOGLE_SECRET` | Google OAuth Client Secret | Google OAuth Client Secret |
 | `ADMIN_EMAILS` | Comma-separated allowlisted Gmail addresses | Comma-separated allowlisted Gmail addresses |
-| `BLOB_READ_WRITE_TOKEN` | Vercel Blob RW token | Vercel Blob RW token (auto-added when Blob store is connected) |
+| `EXOTIC_READ_WRITE_TOKEN` or `BLOB_READ_WRITE_TOKEN` | Vercel Blob RW token | Vercel Blob RW token |
 
 Optional rate limiting (falls back to in-memory limiter if omitted):
 - `UPSTASH_REDIS_REST_URL`
@@ -50,8 +50,8 @@ npx tsx scripts/migrate-static-products.ts
 ## 4. Vercel Blob Setup
 
 1. In Vercel Dashboard -> **Storage -> Create Database -> Blob**.
-2. Connect the Blob store to the `deoexoticperfumes` project (this populates `BLOB_READ_WRITE_TOKEN`).
-3. Pull or copy `BLOB_READ_WRITE_TOKEN` into your local `.env.local` for local upload testing.
+2. Connect the public Blob store to the `deoexoticperfumes` project.
+3. Set its read-write token as `EXOTIC_READ_WRITE_TOKEN` in Vercel and `.env.local`. The standard `BLOB_READ_WRITE_TOKEN` name is also supported.
 4. Redeploy the Vercel project after saving all environment variables.
 
 ## 5. Security Checklist
