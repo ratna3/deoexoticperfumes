@@ -20,7 +20,7 @@ vi.mock('@/src/lib/rate-limit', () => ({
   checkRateLimit: mocks.checkRateLimit,
 }));
 
-import { archiveProductAction } from '@/app/admin/actions';
+import { archiveProductAction, saveProductAction } from '@/app/admin/actions';
 import { UnauthorizedAdminError } from '@/src/lib/admin-auth';
 import { bulkProductActionSchema } from '@/src/lib/validation/product';
 
@@ -42,22 +42,90 @@ describe('admin product actions', () => {
     const selectFrom = vi.fn(() => ({ where: selectWhere }));
     const updateWhere = vi.fn().mockResolvedValue([]);
     const updateSet = vi.fn(() => ({ where: updateWhere }));
-    const insertValues = vi.fn().mockResolvedValue([]);
-    const tx = {
+    const insertedValues: Record<string, unknown>[] = [];
+    const insert = vi.fn(() => ({
+      values: vi.fn((values: Record<string, unknown>) => {
+        insertedValues.push(values);
+        return { values };
+      }),
+    }));
+    const batch = vi.fn().mockResolvedValue([]);
+    mocks.getDb.mockReturnValue({
       select: vi.fn(() => ({ from: selectFrom })),
       update: vi.fn(() => ({ set: updateSet })),
-      insert: vi.fn(() => ({ values: insertValues })),
-    };
-    mocks.getDb.mockReturnValue({
-      transaction: (callback: (transaction: typeof tx) => Promise<unknown>) => callback(tx),
+      insert,
+      batch,
     });
 
     const result = await archiveProductAction(productId);
 
     expect(result).toEqual({ ok: true, data: undefined });
     expect(updateSet).toHaveBeenCalledWith(expect.objectContaining({ status: 'archived' }));
-    expect(insertValues).toHaveBeenCalledWith(expect.objectContaining({ action: 'archive' }));
-    expect(tx).not.toHaveProperty('delete');
+    expect(insertedValues).toContainEqual(expect.objectContaining({ action: 'archive' }));
+    expect(batch).toHaveBeenCalledOnce();
+    expect(batch.mock.calls[0][0]).toHaveLength(2);
+  });
+
+  it('creates a product with its variants and audit log in a supported Neon batch', async () => {
+    const selectLimit = vi.fn().mockResolvedValue([]);
+    const insertedValues: Record<string, unknown>[] = [];
+    const insert = vi.fn(() => ({
+      values: vi.fn((values: Record<string, unknown>) => {
+        insertedValues.push(values);
+        return { values };
+      }),
+    }));
+    const batch = vi.fn().mockResolvedValue([]);
+    mocks.getDb.mockReturnValue({
+      select: vi.fn(() => ({
+        from: vi.fn(() => ({
+          where: vi.fn(() => ({ limit: selectLimit })),
+        })),
+      })),
+      insert,
+      batch,
+    });
+
+    const result = await saveProductAction({
+      title: 'Test Fragrance',
+      subtitle: '',
+      slug: 'test-fragrance',
+      descriptionHtml: '',
+      basePrice: '1599.00',
+      currency: 'INR',
+      status: 'draft',
+      category: 'Attar',
+      badge: null,
+      featured: false,
+      images: [],
+      variants: [
+        {
+          name: 'Size',
+          value: '12ml',
+          sku: '',
+          price: '999.00',
+          compareAtPrice: null,
+          stock: 25,
+          position: 0,
+        },
+      ],
+    });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.data).toMatchObject({ slug: 'test-fragrance' });
+    expect(result.data.id).toMatch(/^[0-9a-f-]{36}$/i);
+    expect(batch).toHaveBeenCalledOnce();
+    expect(batch.mock.calls[0][0]).toHaveLength(3);
+    expect(insertedValues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: result.data.id, slug: 'test-fragrance' }),
+        expect.arrayContaining([
+          expect.objectContaining({ productId: result.data.id, value: '12ml' }),
+        ]),
+        expect.objectContaining({ action: 'create', entityId: result.data.id }),
+      ])
+    );
   });
 
   it('blocks non-admin archive requests before opening the database', async () => {

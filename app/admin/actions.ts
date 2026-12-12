@@ -1,7 +1,9 @@
 'use server';
 
+import { randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';
+import type { BatchItem } from 'drizzle-orm/batch';
 import { and, asc, eq, inArray, ne } from 'drizzle-orm';
 import { z } from 'zod';
 import { getDb } from '@/src/db';
@@ -100,87 +102,85 @@ export async function saveProductAction(
       };
     }
 
+    const productId = input.id ?? randomUUID();
+    const actionName = input.id ? 'update' : 'create';
     let removedBlobUrls: string[] = [];
+    if (input.id) {
+      const [existing] = await db
+        .select({ id: products.id })
+        .from(products)
+        .where(eq(products.id, input.id))
+        .limit(1);
 
-    const saved = await db.transaction(async (tx) => {
-      let productId = input.id;
-      let actionName = 'create';
-
-      if (productId) {
-        actionName = 'update';
-        const [existing] = await tx
-          .select()
-          .from(products)
-          .where(eq(products.id, productId))
-          .limit(1);
-
-        if (!existing) {
-          throw new Error('PRODUCT_NOT_FOUND');
-        }
-
-        const oldImages = await tx
-          .select({ url: productImages.url })
-          .from(productImages)
-          .where(eq(productImages.productId, productId));
-
-        const nextUrlSet = new Set(input.images.map((i) => i.url));
-        removedBlobUrls = oldImages.map((i) => i.url).filter((u) => !nextUrlSet.has(u));
-
-        await tx
-          .update(products)
-          .set({
-            slug: input.slug,
-            title: input.title,
-            subtitle: input.subtitle,
-            descriptionHtml: sanitizedHtml,
-            basePrice: input.basePrice,
-            currency: input.currency,
-            status: input.status,
-            category: input.category,
-            badge: input.badge,
-            featured: input.featured,
-            updatedAt: new Date(),
-          })
-          .where(eq(products.id, productId));
-
-        await tx.delete(productImages).where(eq(productImages.productId, productId));
-        await tx.delete(productVariants).where(eq(productVariants.productId, productId));
-      } else {
-        const [inserted] = await tx
-          .insert(products)
-          .values({
-            slug: input.slug,
-            title: input.title,
-            subtitle: input.subtitle,
-            descriptionHtml: sanitizedHtml,
-            basePrice: input.basePrice,
-            currency: input.currency,
-            status: input.status,
-            category: input.category,
-            badge: input.badge,
-            featured: input.featured,
-          })
-          .returning({ id: products.id });
-
-        productId = inserted.id;
+      if (!existing) {
+        throw new Error('PRODUCT_NOT_FOUND');
       }
 
-      if (input.images.length > 0) {
-        await tx.insert(productImages).values(
+      const oldImages = await db
+        .select({ url: productImages.url })
+        .from(productImages)
+        .where(eq(productImages.productId, input.id));
+      const nextUrlSet = new Set(input.images.map((image) => image.url));
+      removedBlobUrls = oldImages.map((image) => image.url).filter((url) => !nextUrlSet.has(url));
+    }
+
+    const statements: [BatchItem<'pg'>, ...BatchItem<'pg'>[]] = [
+      input.id
+        ? db
+            .update(products)
+            .set({
+              slug: input.slug,
+              title: input.title,
+              subtitle: input.subtitle,
+              descriptionHtml: sanitizedHtml,
+              basePrice: input.basePrice,
+              currency: input.currency,
+              status: input.status,
+              category: input.category,
+              badge: input.badge,
+              featured: input.featured,
+              updatedAt: new Date(),
+            })
+            .where(eq(products.id, input.id))
+        : db.insert(products).values({
+            id: productId,
+            slug: input.slug,
+            title: input.title,
+            subtitle: input.subtitle,
+            descriptionHtml: sanitizedHtml,
+            basePrice: input.basePrice,
+            currency: input.currency,
+            status: input.status,
+            category: input.category,
+            badge: input.badge,
+            featured: input.featured,
+          }),
+    ];
+
+    if (input.id) {
+      statements.push(db.delete(productImages).where(eq(productImages.productId, input.id)));
+      statements.push(db.delete(productVariants).where(eq(productVariants.productId, input.id)));
+    }
+
+    if (input.images.length > 0) {
+      statements.push(
+        db.insert(productImages).values(
           input.images.map((img, idx) => ({
-            productId: productId!,
+            productId,
             url: img.url,
             blobPathname: img.blobPathname,
             altText: img.altText,
             position: idx,
           }))
-        );
-      }
+        )
+      );
+    }
 
-      if (input.variants.length > 0) {
-        await tx.insert(productVariants).values(
+    if (input.variants.length > 0) {
+      statements.push(
+        db.insert(productVariants).values(
           input.variants.map((variant, idx) => ({
-            productId: productId!,
+            productId,
             name: variant.name,
             value: variant.value,
             sku: variant.sku,
@@ -189,14 +189,16 @@ export async function saveProductAction(
             stock: variant.stock,
             position: idx,
           }))
-        );
-      }
+        )
+      );
+    }
 
-      await tx.insert(auditLogs).values({
+    statements.push(
+      db.insert(auditLogs).values({
         adminEmail: admin.email,
         action: actionName,
         entity: 'product',
-        entityId: productId!,
+        entityId: productId,
         diff: {
           slug: input.slug,
           title: input.title,
@@ -206,10 +208,11 @@ export async function saveProductAction(
           variantCount: input.variants.length,
         },
         ip,
-      });
+      })
+    );
 
-      return { id: productId!, slug: input.slug };
-    });
+    await db.batch(statements);
+    const saved = { id: productId, slug: input.slug };
 
     if (removedBlobUrls.length > 0) {
       await safeDeleteBlobs(removedBlobUrls);
@@ -246,32 +249,31 @@ export async function archiveProductAction(rawId: unknown): Promise<ActionResult
     const ip = await getClientIp();
     let slug = '';
 
-    await db.transaction(async (tx) => {
-      const [existing] = await tx
-        .select({ id: products.id, slug: products.slug, title: products.title })
-        .from(products)
-        .where(eq(products.id, parsedId.data))
-        .limit(1);
+    const [existing] = await db
+      .select({ id: products.id, slug: products.slug, title: products.title })
+      .from(products)
+      .where(eq(products.id, parsedId.data))
+      .limit(1);
 
-      if (!existing) {
-        throw new Error('PRODUCT_NOT_FOUND');
-      }
+    if (!existing) {
+      throw new Error('PRODUCT_NOT_FOUND');
+    }
 
-      slug = existing.slug;
-      await tx
+    slug = existing.slug;
+    await db.batch([
+      db
         .update(products)
         .set({ status: 'archived', updatedAt: new Date() })
-        .where(eq(products.id, existing.id));
-
-      await tx.insert(auditLogs).values({
+        .where(eq(products.id, existing.id)),
+      db.insert(auditLogs).values({
         adminEmail: admin.email,
         action: 'archive',
         entity: 'product',
         entityId: existing.id,
         diff: { title: existing.title, slug: existing.slug },
         ip,
-      });
-    });
+      }),
+    ]);
 
     revalidateStorefrontAndAdmin(slug);
     return { ok: true, data: undefined };
@@ -300,70 +302,71 @@ export async function duplicateProductAction(
     const db = getDb();
     const ip = await getClientIp();
 
-    const result = await db.transaction(async (tx) => {
-      const [source] = await tx
-        .select()
-        .from(products)
-        .where(eq(products.id, parsedId.data))
-        .limit(1);
+    const [source] = await db
+      .select()
+      .from(products)
+      .where(eq(products.id, parsedId.data))
+      .limit(1);
 
-      if (!source) {
-        throw new Error('PRODUCT_NOT_FOUND');
-      }
+    if (!source) {
+      throw new Error('PRODUCT_NOT_FOUND');
+    }
 
-      const [sourceVariants] = await Promise.all([
-        tx
-          .select()
-          .from(productVariants)
-          .where(eq(productVariants.productId, source.id))
-          .orderBy(asc(productVariants.position)),
-      ]);
+    const sourceVariants = await db
+      .select()
+      .from(productVariants)
+      .where(eq(productVariants.productId, source.id))
+      .orderBy(asc(productVariants.position));
 
-      const suffix = Math.random().toString(36).slice(2, 7);
-      const copySlug = `${source.slug.slice(0, 88)}-copy-${suffix}`;
+    const suffix = Math.random().toString(36).slice(2, 7);
+    const copySlug = `${source.slug.slice(0, 88)}-copy-${suffix}`;
+    const createdId = randomUUID();
+    const statements: [BatchItem<'pg'>, ...BatchItem<'pg'>[]] = [
+      db.insert(products).values({
+        id: createdId,
+        slug: copySlug,
+        title: `${source.title.slice(0, 110)} (Copy)`,
+        subtitle: source.subtitle,
+        descriptionHtml: source.descriptionHtml,
+        basePrice: source.basePrice,
+        currency: source.currency,
+        status: 'draft',
+        category: source.category,
+        badge: source.badge,
+        featured: false,
+      }),
+    ];
 
-      const [created] = await tx
-        .insert(products)
-        .values({
-          slug: copySlug,
-          title: `${source.title.slice(0, 110)} (Copy)`,
-          subtitle: source.subtitle,
-          descriptionHtml: source.descriptionHtml,
-          basePrice: source.basePrice,
-          currency: source.currency,
-          status: 'draft',
-          category: source.category,
-          badge: source.badge,
-          featured: false,
-        })
-        .returning({ id: products.id });
-
-      if (sourceVariants.length > 0) {
-        await tx.insert(productVariants).values(
-          sourceVariants.map((v, idx) => ({
-            productId: created.id,
-            name: v.name,
-            value: v.value,
-            sku: v.sku ? `${v.sku}-${suffix}` : '',
-            price: v.price,
-            compareAtPrice: v.compareAtPrice,
-            stock: v.stock,
+    if (sourceVariants.length > 0) {
+      statements.push(
+        db.insert(productVariants).values(
+          sourceVariants.map((variant, idx) => ({
+            productId: createdId,
+            name: variant.name,
+            value: variant.value,
+            sku: variant.sku ? `${variant.sku}-${suffix}` : '',
+            price: variant.price,
+            compareAtPrice: variant.compareAtPrice,
+            stock: variant.stock,
             position: idx,
           }))
-        );
-      }
+        )
+      );
+    }
 
-      await tx.insert(auditLogs).values({
+    statements.push(
+      db.insert(auditLogs).values({
         adminEmail: admin.email,
         action: 'duplicate',
         entity: 'product',
-        entityId: created.id,
+        entityId: createdId,
         diff: { sourceId: source.id, copySlug },
         ip,
-      });
+      })
+    );
 
-      return { id: created.id };
-    });
+    await db.batch(statements);
+    const result = { id: createdId };
 
     revalidateStorefrontAndAdmin();
     return { ok: true, data: result };
@@ -393,22 +396,21 @@ export async function bulkProductAction(rawInput: unknown): Promise<ActionResult
     const db = getDb();
     const ip = await getClientIp();
 
-    await db.transaction(async (tx) => {
-      const nextStatus = action === 'publish' ? 'published' : 'archived';
-      await tx
+    const nextStatus = action === 'publish' ? 'published' : 'archived';
+    await db.batch([
+      db
         .update(products)
         .set({ status: nextStatus, updatedAt: new Date() })
-        .where(inArray(products.id, ids));
-
-      await tx.insert(auditLogs).values({
+        .where(inArray(products.id, ids)),
+      db.insert(auditLogs).values({
         adminEmail: admin.email,
         action: action === 'archive' ? 'bulk_archive' : 'bulk_publish',
         entity: 'product',
         entityId: ids.join(',').slice(0, 200),
         diff: { count: ids.length, action },
         ip,
-      });
-    });
+      }),
+    ]);
 
     revalidateStorefrontAndAdmin();
     return { ok: true, data: undefined };
