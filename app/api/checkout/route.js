@@ -2,8 +2,7 @@ import { NextResponse } from 'next/server';
 import { auth } from '@/src/auth';
 import { getDbProducts, createDbOrder } from '../../lib/db';
 import { PAYMENT_METHODS } from '../../data/payment-methods';
-import { products as staticProducts } from '../../data/products';
-import { ATTARS, BASE_ATTAR_PRICE, PACKAGING_TIERS } from '../../../lib/data/scents';
+import { PACKAGING_TIERS } from '../../../lib/data/scents';
 import { logServerError } from '../../../src/lib/server-errors';
 
 const MAX_ORDER_ITEMS = 50;
@@ -74,8 +73,6 @@ export async function POST(request) {
 
     const catalog = await getDbProducts();
     const productsById = new Map(catalog.map((product) => [String(product.id), product]));
-    const staticProductsById = new Map(staticProducts.map((product) => [String(product.id), product]));
-    const attarsById = new Map(ATTARS.map((attar) => [attar.id, attar]));
     const normalizedItems = [];
 
     for (const item of items) {
@@ -94,15 +91,14 @@ export async function POST(request) {
       }
 
       if (item.isCustomBundle === true) {
-        const selectedAttars = item.curatedAttarIds;
+        const selectedProductIds = item.curatedProductIds;
         const packaging = PACKAGING_TIERS.find((tier) => tier.id === item.packagingTierId);
         if (
           item.quantity !== 1 ||
-          !Array.isArray(selectedAttars) ||
-          selectedAttars.length === 0 ||
-          selectedAttars.length > MAX_ITEM_QUANTITY ||
-          new Set(selectedAttars).size !== selectedAttars.length ||
-          selectedAttars.some((id) => !attarsById.has(id)) ||
+          !Array.isArray(selectedProductIds) ||
+          selectedProductIds.length === 0 ||
+          selectedProductIds.length > MAX_ITEM_QUANTITY ||
+          new Set(selectedProductIds).size !== selectedProductIds.length ||
           !packaging
         ) {
           return NextResponse.json(
@@ -111,16 +107,33 @@ export async function POST(request) {
           );
         }
 
-        const curatedAttars = selectedAttars.map((id) => attarsById.get(id));
-        const price = selectedAttars.length * BASE_ATTAR_PRICE + packaging.price;
+        const curatedProducts = selectedProductIds.map((id) => productsById.get(String(id)));
+        if (
+          curatedProducts.some(
+            (product) =>
+              !product ||
+              product.inStock === false ||
+              product.currency !== 'INR' ||
+              !Number.isSafeInteger(product.price) ||
+              product.price <= 0
+          )
+        ) {
+          return NextResponse.json(
+            { success: false, message: 'One or more curated products are unavailable' },
+            { status: 400 }
+          );
+        }
+
+        const price =
+          curatedProducts.reduce((sum, product) => sum + product.price, 0) + packaging.price;
         normalizedItems.push({
           id: item.id,
-          name: `Bespoke Attar Coffret (${selectedAttars.length} Fragrances)`,
+          name: `Curated Fragrance Set (${curatedProducts.length} Products)`,
           price,
           quantity: 1,
           isCustomBundle: true,
           packagingTier: packaging.name,
-          curatedAttars: curatedAttars.map((attar) => attar.name),
+          curatedProducts: curatedProducts.map((product) => product.name),
         });
         continue;
       }
@@ -134,8 +147,7 @@ export async function POST(request) {
         );
       }
 
-      const staticProduct = staticProductsById.get(String(productId));
-      const sizes = Array.isArray(product.sizes) ? product.sizes : staticProduct?.sizes || [];
+      const sizes = Array.isArray(product.sizes) ? product.sizes : [];
       let variant = null;
       if (item.size !== undefined) {
         if (typeof item.size !== 'string' || item.size.length > 80) {

@@ -1,5 +1,4 @@
 import { getDbProducts } from '../lib/db';
-import { getCategories } from '../data/products';
 import { ShopClient } from './ShopClient';
 
 export const metadata = {
@@ -28,7 +27,7 @@ export default async function ShopPage({ searchParams }) {
   const initialCategory = resolvedParams.category || 'All';
 
   const products = await getDbProducts();
-  const categories = getCategories();
+  const categories = ['All', ...new Set(products.map((product) => product.category))];
 
   return (
     <ShopClient

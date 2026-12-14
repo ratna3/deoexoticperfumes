@@ -9,6 +9,7 @@ import { useCart } from '@/app/context/CartContext';
 import { useLenis } from '@/components/providers/smooth-scroll-provider';
 import { useDeviceProfile } from '@/components/providers/device-provider';
 import { formatPrice } from '@/app/data/products';
+import { EditorialIcon } from '@/components/ui/editorial-icon';
 import { SPRINGS, EASINGS } from '@/lib/motion/tokens';
 import { RollingTally } from './rolling-tally';
 
@@ -167,7 +168,7 @@ export function CartDrawer() {
                   cursor: 'pointer',
                 }}
               >
-                ✕
+                <EditorialIcon name="close" size={18} />
               </button>
             </div>
 
@@ -183,7 +184,7 @@ export function CartDrawer() {
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
                 <span style={{ color: 'var(--ink)' }}>
                   {isFreeShipping ? (
-                    <span>✨ <strong>Unlocked:</strong> Complimentary Express Delivery</span>
+                    <span><strong>Unlocked:</strong> Complimentary Express Delivery</span>
                   ) : (
                     <span>Add <strong>{formatPrice(amountNeeded)}</strong> for Complimentary Delivery</span>
                   )}
@@ -221,7 +222,9 @@ export function CartDrawer() {
             >
               {items.length === 0 ? (
                 <div style={{ textAlign: 'center', margin: 'auto 0', padding: '40px 0' }}>
-                  <div style={{ fontSize: '3rem', marginBottom: '16px' }}>🏺</div>
+                  <div style={{ marginBottom: '16px' }}>
+                    <EditorialIcon name="vessel" size={48} />
+                  </div>
                   <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-lg)', marginBottom: '8px' }}>
                     Your Vault is Currently Empty
                   </h3>
@@ -307,7 +310,7 @@ export function CartDrawer() {
                               lineHeight: 1,
                             }}
                           >
-                            ✕
+                            <EditorialIcon name="close" size={16} />
                           </button>
                         </div>
 
@@ -317,7 +320,7 @@ export function CartDrawer() {
                           </div>
                         )}
 
-                        {item.curatedAttars && (
+                        {(item.curatedProducts || item.curatedAttars) && (
                           <div
                             style={{
                               fontSize: '0.7rem',
@@ -326,8 +329,10 @@ export function CartDrawer() {
                               lineHeight: 1.3,
                             }}
                           >
-                            Included: {item.curatedAttars.slice(0, 3).join(', ')}
-                            {item.curatedAttars.length > 3 ? ` +${item.curatedAttars.length - 3} more` : ''}
+                            Included: {(item.curatedProducts || item.curatedAttars).slice(0, 3).join(', ')}
+                            {(item.curatedProducts || item.curatedAttars).length > 3
+                              ? ` +${(item.curatedProducts || item.curatedAttars).length - 3} more`
+                              : ''}
                           </div>
                         )}
 

@@ -6,7 +6,6 @@ import * as schema from '../../src/db/schema';
 import { getDatabaseUrl } from '../../src/db/connection-url';
 import { sanitizeProductHtml } from '../../src/lib/sanitize';
 import { logServerError } from '../../src/lib/server-errors';
-import { products as fallbackProducts } from '../data/products';
 
 let sqlClient = null;
 
@@ -21,61 +20,63 @@ export function getDb() {
   return sqlClient;
 }
 
-function mapDbProductToStorefront(product, images, variants, fallbackMatch) {
+function mapDbProductToStorefront(product, images, variants) {
   const orderedImages = [...images].sort((a, b) => a.position - b.position);
   const orderedVariants = [...variants].sort((a, b) => a.position - b.position);
 
-  const primaryImage =
-    orderedImages[0]?.url || fallbackMatch?.image || '/images/Royal-bottle.png';
-  const gallery =
-    orderedImages.length > 0
-      ? orderedImages.map((img) => img.url)
-      : fallbackMatch?.gallery || [primaryImage];
+  const primaryImage = orderedImages[0]?.url || '';
+  const gallery = orderedImages.map((img) => img.url);
 
-  const sizes =
-    orderedVariants.length > 0
-      ? orderedVariants.map((v) => ({
-          size: v.value,
-          price: Math.round(Number(v.price)),
-          label: `${v.value}${v.stock === 0 ? ' (Out of Stock)' : ''}`,
-          stock: v.stock,
-        }))
-      : fallbackMatch?.sizes || [];
+  const sizes = orderedVariants.map((variant) => ({
+    size: variant.value,
+    price: Math.round(Number(variant.price)),
+    compareAtPrice: variant.compareAtPrice
+      ? Math.round(Number(variant.compareAtPrice))
+      : null,
+    label: `${variant.value}${variant.stock === 0 ? ' (Out of Stock)' : ''}`,
+    stock: variant.stock,
+  }));
 
-  const totalStock =
-    orderedVariants.length > 0
-      ? orderedVariants.reduce((sum, v) => sum + Number(v.stock || 0), 0)
-      : fallbackMatch?.inStock === false
-        ? 0
-        : 10;
+  const totalStock = orderedVariants.reduce(
+    (sum, variant) => sum + Number(variant.stock || 0),
+    0
+  );
+  const notes = {
+    top: product.notesTop,
+    heart: product.notesHeart,
+    base: product.notesBase,
+  };
+  const hasNotes = Object.values(notes).some((value) => value.trim().length > 0);
 
   return {
     id: product.slug,
     dbId: product.id,
     name: product.title,
-    category: product.category || fallbackMatch?.category || 'Attar',
+    category: product.category,
+    currency: product.currency,
     price: Math.round(Number(product.basePrice)),
     originalPrice: orderedVariants[0]?.compareAtPrice
       ? Math.round(Number(orderedVariants[0].compareAtPrice))
-      : fallbackMatch?.originalPrice || null,
+      : null,
     image: primaryImage,
     gallery,
     badge: product.badge || null,
     featured: Boolean(product.featured),
     inStock: totalStock > 0,
-    size: sizes[0]?.size || fallbackMatch?.size || '12ml',
+    size: sizes[0]?.size || '',
     sizes,
-    tagline: product.subtitle || fallbackMatch?.tagline || '',
-    description: fallbackMatch?.description || product.subtitle || '',
+    tagline: product.subtitle,
+    description: product.subtitle,
     descriptionHtml: sanitizeProductHtml(product.descriptionHtml || ''),
-    story: fallbackMatch?.story || '',
-    notes: fallbackMatch?.notes || null,
-    longevity: fallbackMatch?.longevity || '14+ Hours on Skin',
-    sillage: fallbackMatch?.sillage || 'Moderate to Intimate',
-    distillation: fallbackMatch?.distillation || 'Traditional Deg-Bhapka',
-    origin: fallbackMatch?.origin || 'Kannauj, India',
-    alcoholFree: true,
-    reviews: fallbackMatch?.reviews || [],
+    applicationText: product.applicationText,
+    careText: product.careText,
+    notes: hasNotes ? notes : null,
+    longevity: product.longevity,
+    sillage: product.sillage,
+    distillation: product.distillation,
+    origin: product.origin,
+    purity: product.purity,
+    reviews: [],
   };
 }
 
@@ -108,8 +109,7 @@ export async function getDbProducts(category = null) {
             .where(eq(schema.productVariants.productId, product.id))
             .orderBy(asc(schema.productVariants.position)),
         ]);
-        const fallbackMatch = fallbackProducts.find((p) => p.id === product.slug);
-        return mapDbProductToStorefront(product, images, variants, fallbackMatch);
+        return mapDbProductToStorefront(product, images, variants);
       })
     );
   } catch (error) {
@@ -144,8 +144,7 @@ export async function getDbProductById(id) {
         .where(eq(schema.productVariants.productId, product.id))
         .orderBy(asc(schema.productVariants.position)),
     ]);
-    const fallbackMatch = fallbackProducts.find((p) => p.id === product.slug);
-    return mapDbProductToStorefront(product, images, variants, fallbackMatch);
+    return mapDbProductToStorefront(product, images, variants);
   } catch (error) {
     logServerError('[Catalog] Unable to load product details:', error);
     throw new Error('Unable to load product details.');

@@ -82,7 +82,7 @@ function SortableVariantRow({
           type="text"
           value={variant.value}
           onChange={(e) => onUpdate({ value: e.target.value })}
-          placeholder="Value (e.g. 12ml)"
+          placeholder="Variant value"
           className={styles.input}
         />
         <input
@@ -96,7 +96,7 @@ function SortableVariantRow({
           type="text"
           value={variant.price}
           onChange={(e) => onUpdate({ price: e.target.value })}
-          placeholder="Price (999.00)"
+          placeholder="Price"
           className={styles.input}
         />
         <input
@@ -142,12 +142,12 @@ export function VariantsManager({ variants, onChange }: VariantsManagerProps) {
     onChange([
       ...variants,
       {
-        name: 'Size',
-        value: `${(variants.length + 1) * 3}ml`,
+        name: '',
+        value: '',
         sku: '',
-        price: '999.00',
+        price: '',
         compareAtPrice: null,
-        stock: 25,
+        stock: 0,
         position: variants.length,
       },
     ]);

@@ -4,6 +4,7 @@ import { Breadcrumbs } from '../components/Breadcrumbs';
 import { DiffusionText } from '@/components/ui/diffusion-text';
 import { ScrollEncryptedText } from '@/components/ui/scroll-encrypted-text';
 import { FragranceFinderForm } from '@/components/finder/fragrance-finder-form';
+import { EditorialIcon } from '@/components/ui/editorial-icon';
 import styles from './about.module.css';
 
 export const metadata = {
@@ -137,17 +138,17 @@ export default function AboutPage() {
           <div className={styles.valuesCard}>
             <div className={styles.valuesGrid}>
               <div className={styles.valItem}>
-                <span className={styles.valIcon}>✨</span>
+                <span className={styles.valIcon}><EditorialIcon name="sparkle" size={28} /></span>
                 <h3>Zero Alcohol</h3>
                 <p>Pure, uncut oil blends that never irritate sensitive skin or evaporate within an hour.</p>
               </div>
               <div className={styles.valItem}>
-                <span className={styles.valIcon}>🌿</span>
+                <span className={styles.valIcon}><EditorialIcon name="leaf" size={28} /></span>
                 <h3>Ethically Sourced</h3>
                 <p>Direct partnerships with smallholder sandalwood farmers and wild agarwood foresters.</p>
               </div>
               <div className={styles.valItem}>
-                <span className={styles.valIcon}>🏺</span>
+                <span className={styles.valIcon}><EditorialIcon name="vessel" size={28} /></span>
                 <h3>Aged to Perfection</h3>
                 <p>Our reserve attars mature like fine vintage cognacs, gaining warmth and honeyed nuances over years.</p>
               </div>

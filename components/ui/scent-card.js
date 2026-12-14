@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { motion } from 'motion/react';
 import { useCart } from '@/app/context/CartContext';
 import { formatPrice } from '@/app/data/products';
+import { EditorialIcon } from '@/components/ui/editorial-icon';
 import { EASINGS, SPRINGS, DURATIONS } from '@/lib/motion/tokens';
 import { useDeviceProfile } from '@/components/providers/device-provider';
 import styles from '@/app/components/ProductCard.module.css';
@@ -102,14 +103,18 @@ export function ScentCard({ product, index = 0 }) {
           }}
           style={{ width: '100%', height: '100%', position: 'relative', willChange: 'transform' }}
         >
-          <Image
-            src={product.image || '/images/Royal-bottle.png'}
-            alt={descriptiveAlt}
-            fill
-            loading={index < 4 ? 'eager' : 'lazy'}
-            sizes="(max-width: 480px) 100vw, (max-width: 768px) 50vw, 25vw"
-            style={{ objectFit: 'cover' }}
-          />
+          {product.image ? (
+            <Image
+              src={product.image}
+              alt={descriptiveAlt}
+              fill
+              loading={index < 4 ? 'eager' : 'lazy'}
+              sizes="(max-width: 480px) 100vw, (max-width: 768px) 50vw, 25vw"
+              style={{ objectFit: 'cover' }}
+            />
+          ) : (
+            <span className="product-card__image-placeholder">{product.name}</span>
+          )}
         </motion.div>
 
         {product.badge && (
@@ -121,13 +126,8 @@ export function ScentCard({ product, index = 0 }) {
 
       {/* Body & Olfactory Notes */}
       <div className="product-card__body" style={{ position: 'relative', zIndex: 2 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', minWidth: 0 }}>
           <span className="product-card__category">{product.category}</span>
-          {product.nodes && product.nodes.length > 0 && (
-            <span style={{ fontSize: '0.7rem', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-              {product.nodes[0]}
-            </span>
-          )}
         </div>
 
         <h3 className="product-card__title">
@@ -143,6 +143,7 @@ export function ScentCard({ product, index = 0 }) {
               whiteSpace: 'nowrap',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
+              minWidth: 0,
             }}
           >
             Notes: {product.notes.top}
@@ -150,9 +151,9 @@ export function ScentCard({ product, index = 0 }) {
         )}
 
         <div className="product-card__price">
-          {formatPrice(product.price)}
+          {formatPrice(product.price, product.currency)}
           {product.originalPrice && (
-            <del>{formatPrice(product.originalPrice)}</del>
+            <del>{formatPrice(product.originalPrice, product.currency)}</del>
           )}
         </div>
       </div>
@@ -180,7 +181,7 @@ export function ScentCard({ product, index = 0 }) {
           }}
           aria-live="polite"
         >
-          {isAdded ? 'Added ✓' : 'Add to Bag'}
+          {isAdded ? <>Added <EditorialIcon name="check" size={16} /></> : 'Add to Bag'}
         </button>
         <Link
           href={`/product/${product.id}`}

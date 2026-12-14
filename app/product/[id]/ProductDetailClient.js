@@ -4,23 +4,24 @@ import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { products, formatPrice } from '../../data/products';
+import { formatPrice } from '../../data/products';
 import { ProductCard } from '../../components/ProductCard';
 import { useCart } from '../../context/CartContext';
 import { Breadcrumbs } from '../../components/Breadcrumbs';
 import { DiffusionText } from '@/components/ui/diffusion-text';
 import { ScrollEncryptedText } from '@/components/ui/scroll-encrypted-text';
 import { NotesAccordion } from '@/components/ui/notes-accordion';
+import { EditorialIcon } from '@/components/ui/editorial-icon';
 import styles from './product.module.css';
 
-export default function ProductDetailClient({ product }) {
+export default function ProductDetailClient({ product, relatedProducts = [] }) {
   const router = useRouter();
   const { addItem, setIsCartOpen } = useCart();
 
   const [selectedSize, setSelectedSize] = useState(
-    product?.sizes?.[0] || { size: product?.size || '6ml', price: product?.price || 1999 }
+    product?.sizes?.[0] || { size: product?.size || '', price: product?.price || 0 }
   );
-  const [selectedImage, setSelectedImage] = useState(product?.image || '/images/Royal-bottle.png');
+  const [selectedImage, setSelectedImage] = useState(product?.image || '');
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState('story');
   const [addedAnim, setAddedAnim] = useState(false);
@@ -39,15 +40,28 @@ export default function ProductDetailClient({ product }) {
     );
   }
 
-  const currentPrice = selectedSize?.price || product.price;
-  const relatedProducts = products.filter(p => p.id !== product.id && p.category === product.category).slice(0, 3);
+  const currentPrice = selectedSize?.price ?? product.price;
+  const productTabs = [
+    { id: 'story', label: 'The Scent Story', content: product.descriptionHtml },
+    { id: 'ritual', label: 'Application Ritual', content: product.applicationText },
+    { id: 'care', label: 'Packaging & Care', content: product.careText },
+  ].filter((tab) => tab.content);
+  const activeProductTab =
+    productTabs.find((tab) => tab.id === activeTab) || productTabs[0];
+  const productSpecs = [
+    { icon: 'vessel', label: 'Distillation', value: product.distillation },
+    { icon: 'hourglass', label: 'Longevity', value: product.longevity },
+    { icon: 'leaf', label: 'Purity', value: product.purity },
+    { icon: 'pin', label: 'Origin', value: product.origin },
+    { icon: 'wind', label: 'Sillage', value: product.sillage },
+  ].filter((spec) => spec.value);
 
   const handleAddToCart = () => {
     addItem({
       ...product,
       id: `${product.id}-${selectedSize.size}`,
       productId: product.id,
-      name: `${product.name} (${selectedSize.size})`,
+      name: selectedSize.size ? `${product.name} (${selectedSize.size})` : product.name,
       price: currentPrice,
       selectedSize: selectedSize.size,
     }, quantity);
@@ -62,7 +76,7 @@ export default function ProductDetailClient({ product }) {
       ...product,
       id: `${product.id}-${selectedSize.size}`,
       productId: product.id,
-      name: `${product.name} (${selectedSize.size})`,
+      name: selectedSize.size ? `${product.name} (${selectedSize.size})` : product.name,
       price: currentPrice,
       selectedSize: selectedSize.size,
     }, quantity);
@@ -86,16 +100,20 @@ export default function ProductDetailClient({ product }) {
           {/* Gallery */}
           <div className={styles.galleryWrapper}>
             <div className={styles.mainImageWrapper}>
-              <Image
-                src={selectedImage}
-                alt={`${product.name} — Luxury handcrafted ${product.category} flacon`}
-                fill
-                priority
-                sizes="(max-width: 768px) 100vw, 50vw"
-                className={styles.mainImage}
-              />
+              {selectedImage ? (
+                <Image
+                  src={selectedImage}
+                  alt={`${product.name} — Luxury handcrafted ${product.category} flacon`}
+                  fill
+                  priority
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className={styles.mainImage}
+                />
+              ) : (
+                <div className={styles.imageUnavailable}>{product.name}</div>
+              )}
               {product.badge && <span className={styles.badge}>{product.badge}</span>}
-              <div className={styles.purityTag}>100% Pure Alcohol-Free Oil</div>
+              {product.purity && <div className={styles.purityTag}>{product.purity}</div>}
             </div>
 
             {product.gallery && product.gallery.length > 1 && (
@@ -135,10 +153,10 @@ export default function ProductDetailClient({ product }) {
             />
 
             <div className={styles.priceRow}>
-              <span className={styles.price}>{formatPrice(currentPrice)}</span>
-              {product.originalPrice && (
+              <span className={styles.price}>{formatPrice(currentPrice, product.currency)}</span>
+              {selectedSize?.compareAtPrice && (
                 <del className={styles.originalPrice}>
-                  {formatPrice(Math.round(currentPrice * (product.originalPrice / product.price)))}
+                  {formatPrice(selectedSize.compareAtPrice, product.currency)}
                 </del>
               )}
               <span className={styles.taxNote}>Taxes included. Complimentary shipping on all prepaid orders.</span>
@@ -157,7 +175,9 @@ export default function ProductDetailClient({ product }) {
                       onClick={() => setSelectedSize(s)}
                     >
                       <span className={styles.sizeVol}>{s.size}</span>
-                      <span className={styles.sizeLabel}>{s.label || formatPrice(s.price)}</span>
+                      <span className={styles.sizeLabel}>
+                        {s.label || formatPrice(s.price, product.currency)}
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -192,7 +212,9 @@ export default function ProductDetailClient({ product }) {
                 onClick={handleAddToCart}
                 id="product-add-to-cart"
               >
-                {addedAnim ? 'Added to Royal Bag ✓' : `Add to Bag • ${formatPrice(currentPrice * quantity)}`}
+                {addedAnim
+                  ? 'Added to Bag'
+                  : `Add to Bag · ${formatPrice(currentPrice * quantity, product.currency)}`}
               </button>
             </div>
 
@@ -211,83 +233,50 @@ export default function ProductDetailClient({ product }) {
             )}
 
             {/* Highlights Grid */}
-            <div className={styles.specGrid}>
-              <div className={styles.specItem}>
-                <span className={styles.specIcon}>🏺</span>
-                <span className={styles.specTitle}>Distillation</span>
-                <span className={styles.specVal}>{product.distillation || 'Traditional Deg-Bhapka'}</span>
+            {productSpecs.length > 0 && (
+              <div className={styles.specGrid}>
+                {productSpecs.map((spec) => (
+                  <div className={styles.specItem} key={spec.label}>
+                    <EditorialIcon name={spec.icon} className={styles.specIcon} />
+                    <span className={styles.specTitle}>{spec.label}</span>
+                    <span className={styles.specVal}>{spec.value}</span>
+                  </div>
+                ))}
               </div>
-              <div className={styles.specItem}>
-                <span className={styles.specIcon}>⏳</span>
-                <span className={styles.specTitle}>Longevity</span>
-                <span className={styles.specVal}>{product.longevity || '14+ Hours on Skin'}</span>
-              </div>
-              <div className={styles.specItem}>
-                <span className={styles.specIcon}>🌿</span>
-                <span className={styles.specTitle}>Purity</span>
-                <span className={styles.specVal}>100% Alcohol-Free Pure Oil</span>
-              </div>
-              <div className={styles.specItem}>
-                <span className={styles.specIcon}>📍</span>
-                <span className={styles.specTitle}>Origin</span>
-                <span className={styles.specVal}>{product.origin || 'Kannauj, India'}</span>
-              </div>
-            </div>
+            )}
 
             {/* Accordion / Tabs */}
-            <div className={styles.tabsSection}>
-              <div className={styles.tabHeaders}>
-                <button
-                  type="button"
-                  className={`${styles.tabHeader} ${activeTab === 'story' ? styles.activeTab : ''}`}
-                  onClick={() => setActiveTab('story')}
-                >
-                  The Scent Story
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.tabHeader} ${activeTab === 'ritual' ? styles.activeTab : ''}`}
-                  onClick={() => setActiveTab('ritual')}
-                >
-                  Application Ritual
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.tabHeader} ${activeTab === 'shipping' ? styles.activeTab : ''}`}
-                  onClick={() => setActiveTab('shipping')}
-                >
-                  Packaging & Care
-                </button>
-              </div>
+            {activeProductTab && (
+              <div className={styles.tabsSection}>
+                <div className={styles.tabHeaders}>
+                  {productTabs.map((tab) => (
+                    <button
+                      type="button"
+                      key={tab.id}
+                      className={`${styles.tabHeader} ${activeProductTab.id === tab.id ? styles.activeTab : ''}`}
+                      onClick={() => setActiveTab(tab.id)}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
 
-              <div className={styles.tabContent}>
-                {activeTab === 'story' && (
-                  <div className={styles.tabPane}>
-                    {product.descriptionHtml ? (
+                <div className={styles.tabContent}>
+                  {activeProductTab.id === 'story' ? (
+                    <div className={styles.tabPane}>
                       <div
                         className={styles.productDescription}
                         dangerouslySetInnerHTML={{ __html: product.descriptionHtml }}
                       />
-                    ) : (
-                      <p>{product.story || product.description}</p>
-                    )}
-                    <p style={{ marginTop: 'var(--space-sm)', color: 'var(--ink-soft)' }}>
-                      Distilled by generational Ustaads using ancient copper cauldrons sealed with river clay and wood-fired to gently coax the soul of each botanical.
-                    </p>
-                  </div>
-                )}
-                {activeTab === 'ritual' && (
-                  <div className={styles.tabPane}>
-                    <p><strong>The Traditional Application:</strong> Using the glass rod applicator, apply a single drop onto the inner pulse of each wrist. Gently dab against the pulse points on your neck and behind your earlobes. Do not vigorously rub; allow your skin warmth to naturally bloom the aromatic layers over several hours.</p>
-                  </div>
-                )}
-                {activeTab === 'shipping' && (
-                  <div className={styles.tabPane}>
-                    <p>Every bottle is housed in an emerald or burgundy velvet protective pouch, cushioned within an embossed gift case. Keep away from direct sunlight and store upright in ambient temperature. Our pure concentrated oils mature like fine wine over decades.</p>
-                  </div>
-                )}
+                    </div>
+                  ) : (
+                    <div className={styles.tabPane}>
+                      <p>{activeProductTab.content}</p>
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
 
@@ -298,7 +287,7 @@ export default function ProductDetailClient({ product }) {
             <div className={styles.reviewsGrid}>
               {product.reviews.map((rev, i) => (
                 <div key={i} className={styles.reviewCard}>
-                  <div className={styles.stars}>★★★★★</div>
+                  <p className={styles.reviewRating}>Rating {rev.rating} out of 5</p>
                   <p className={styles.reviewComment}>&ldquo;{rev.comment}&rdquo;</p>
                   <div className={styles.reviewAuthor}>
                     <strong>{rev.author}</strong> • <span>Verified Connoisseur</span>

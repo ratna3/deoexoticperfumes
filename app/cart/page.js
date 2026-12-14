@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useCart } from '../context/CartContext';
 import { formatPrice } from '../data/products';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { EditorialIcon } from '@/components/ui/editorial-icon';
 import styles from './cart.module.css';
 
 export default function CartPage() {
@@ -50,7 +51,7 @@ export default function CartPage() {
       <div className={styles.emptyCart}>
         <div className="container">
           <div className={styles.emptyCard}>
-            <div className={styles.emptyIcon}>🏺</div>
+            <div className={styles.emptyIcon}><EditorialIcon name="vessel" size={48} /></div>
             <h1 className={styles.emptyTitle}>Your Fragrance Vault is Empty</h1>
             <p className={styles.emptyDesc}>
               You have not selected any pure attars or luxury perfumes yet. Immerse yourself in our centuries-old distillation tradition.
@@ -83,7 +84,7 @@ export default function CartPage() {
         <div className={styles.shippingBar}>
           <div className={styles.shippingBarText}>
             {isFreeShipping ? (
-              <span>✨ <strong>Unlocked:</strong> Complimentary Pan-India Express Delivery & Artisan Sample Included!</span>
+              <span><strong>Unlocked:</strong> Complimentary Pan-India Express Delivery & Artisan Sample Included!</span>
             ) : (
               <span>Add <strong>{formatPrice(amountNeededForFreeShipping)}</strong> more for Complimentary Express Shipping</span>
             )}
@@ -121,7 +122,7 @@ export default function CartPage() {
                       {item.isCustomBundle ? (
                         <span>{item.name}</span>
                       ) : (
-                        <Link href={`/product/${item.id.split('-')[0]}`}>{item.name}</Link>
+                        <Link href={`/product/${item.productId || item.id}`}>{item.name}</Link>
                       )}
                     </h3>
                     <span className={styles.itemCategory}>{item.category}</span>
@@ -130,9 +131,9 @@ export default function CartPage() {
                         Presentation: {item.packagingTier}
                       </span>
                     )}
-                    {item.curatedAttars && (
+                    {(item.curatedProducts || item.curatedAttars) && (
                       <span style={{ display: 'block', fontSize: '0.75rem', color: 'var(--ink-muted)', marginTop: '2px' }}>
-                        Curated: {item.curatedAttars.join(', ')}
+                        Curated: {(item.curatedProducts || item.curatedAttars).join(', ')}
                       </span>
                     )}
                     {item.selectedSize && <span className={styles.itemSize}>Volume: {item.selectedSize}</span>}
@@ -269,7 +270,8 @@ export default function CartPage() {
                 {promoError && <p className={styles.promoError}>{promoError}</p>}
                 {promoApplied && (
                   <p className={styles.promoSuccess}>
-                    ✓ Applied: {promoApplied.label} (-{formatPrice(promoApplied.discount)})
+                    <EditorialIcon name="check" size={16} />
+                    Applied: {promoApplied.label} (-{formatPrice(promoApplied.discount)})
                   </p>
                 )}
               </form>
@@ -286,15 +288,15 @@ export default function CartPage() {
 
               <div className={styles.reassurance}>
                 <div className={styles.reassuranceItem}>
-                  <span>🛡️</span>
+                  <span><EditorialIcon name="shield" /></span>
                   <span>100% Authentic Hand-Distilled Oils</span>
                 </div>
                 <div className={styles.reassuranceItem}>
-                  <span>📦</span>
+                  <span><EditorialIcon name="package" /></span>
                   <span>Insured Tamper-Proof Luxury Packaging</span>
                 </div>
                 <div className={styles.reassuranceItem}>
-                  <span>💬</span>
+                  <span><EditorialIcon name="message" /></span>
                   <span>Direct Artisan Support: deoexoticattalko@gmail.com</span>
                 </div>
               </div>

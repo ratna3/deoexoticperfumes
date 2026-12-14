@@ -4,26 +4,30 @@ import React, { useState, useMemo } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  ATTARS,
-  ARCHETYPES,
   PACKAGING_TIERS,
-  BASE_ATTAR_PRICE,
 } from '@/lib/data/scents';
 import { DiffusionText } from '@/components/ui/diffusion-text';
 import { ScrollEncryptedText } from '@/components/ui/scroll-encrypted-text';
+import { EditorialIcon } from '@/components/ui/editorial-icon';
 import { formatPrice } from '@/app/data/products';
 import { SPRINGS } from '@/lib/motion/tokens';
 import { useDeviceProfile } from '@/components/providers/device-provider';
 import { useCart } from '@/app/context/CartContext';
 
-export function FragranceFinderForm() {
+function getProductNodes(product) {
+  return Object.values(product.notes || {})
+    .flatMap((note) => String(note || '').split(/[;,\n|]/))
+    .map((note) => note.trim())
+    .filter(Boolean);
+}
+
+export function FragranceFinderForm({ products = [] }) {
   const { addItem, setIsCartOpen } = useCart();
   const { reducedMotion } = useDeviceProfile();
 
-  // Step 1: Selected Archetype (one of the 5 big options)
-  const [selectedArchetypeId, setSelectedArchetypeId] = useState(null);
+  const [selectedCategory, setSelectedCategory] = useState(null);
 
-  // Step 2: Selected Nodes (multi-select, minimum 2 required to reveal perfumes)
+  // Step 2: Selected scent notes
   const [selectedNodes, setSelectedNodes] = useState([]);
 
   // Live search query within results
@@ -39,34 +43,37 @@ export function FragranceFinderForm() {
   const [displayLimit, setDisplayLimit] = useState(12);
   const [justAdded, setJustAdded] = useState(false);
 
-  // Find currently active archetype object
-  const activeArchetype = useMemo(() => {
-    return ARCHETYPES.find((a) => a.id === selectedArchetypeId) || null;
-  }, [selectedArchetypeId]);
+  const availableProducts = useMemo(
+    () =>
+      products
+        .filter((product) => product.currency === 'INR' && product.inStock)
+        .map((product) => ({ ...product, nodes: getProductNodes(product) })),
+    [products]
+  );
+  const categories = useMemo(
+    () => [...new Set(availableProducts.map((product) => product.category))].sort(),
+    [availableProducts]
+  );
+  const categoryProducts = useMemo(
+    () => availableProducts.filter((product) => product.category === selectedCategory),
+    [availableProducts, selectedCategory]
+  );
 
-  // All attars belonging to the chosen archetype
-  const archetypeAttars = useMemo(() => {
-    if (!activeArchetype) return [];
-    return ATTARS.filter(activeArchetype.match);
-  }, [activeArchetype]);
-
-  // Extract all unique olfactory nodes present in this archetype
   const availableNodes = useMemo(() => {
-    if (!activeArchetype || archetypeAttars.length === 0) return [];
+    if (!selectedCategory || categoryProducts.length === 0) return [];
     const nodeSet = new Set();
-    archetypeAttars.forEach((attar) => {
-      attar.nodes.forEach((n) => nodeSet.add(n));
+    categoryProducts.forEach((product) => {
+      product.nodes.forEach((node) => nodeSet.add(node));
     });
     return Array.from(nodeSet).sort();
-  }, [activeArchetype, archetypeAttars]);
+  }, [selectedCategory, categoryProducts]);
 
-  // Handle archetype selection
-  const handleSelectArchetype = (archetypeId) => {
-    if (selectedArchetypeId === archetypeId) return;
-    setSelectedArchetypeId(archetypeId);
-    // Reset nodes and search when switching archetype
+  const handleSelectCategory = (category) => {
+    if (selectedCategory === category) return;
+    setSelectedCategory(category);
     setSelectedNodes([]);
     setSearchQuery('');
+    setSelectedAttars([]);
     setDisplayLimit(12);
   };
 
@@ -89,23 +96,23 @@ export function FragranceFinderForm() {
 
   // Filter attars in real time once at least one node is selected.
   const matchingAttars = useMemo(() => {
-    if (!activeArchetype || selectedNodes.length === 0) {
+    if (!selectedCategory || selectedNodes.length === 0) {
       return [];
     }
 
     const lowerSelected = selectedNodes.map((n) => n.toLowerCase());
 
-    const filtered = archetypeAttars
-      .map((attar) => {
+    const filtered = categoryProducts
+      .map((product) => {
         // Count how many of the selected nodes match this attar
         const matchCount = lowerSelected.filter((sel) =>
-          attar.nodes.some((n) => n.toLowerCase() === sel)
+          product.nodes.some((node) => node.toLowerCase() === sel)
         ).length;
 
         const isFullMatch = matchCount === selectedNodes.length;
 
         return {
-          attar,
+          attar: product,
           matchCount,
           isFullMatch,
         };
@@ -131,7 +138,7 @@ export function FragranceFinderForm() {
     });
 
     return searched;
-  }, [activeArchetype, archetypeAttars, selectedNodes, searchQuery]);
+  }, [selectedCategory, categoryProducts, selectedNodes, searchQuery]);
 
   // Toggle attar in user's bespoke set
   const toggleAttar = (attar) => {
@@ -145,7 +152,10 @@ export function FragranceFinderForm() {
   };
 
   // Pricing tally
-  const attarsSubtotal = selectedAttars.length * BASE_ATTAR_PRICE;
+  const attarsSubtotal = selectedAttars.reduce(
+    (total, product) => total + Number(product.price),
+    0
+  );
   const packagingPrice = selectedPackaging ? selectedPackaging.price : 0;
   const grandTotal = attarsSubtotal + packagingPrice;
 
@@ -155,21 +165,22 @@ export function FragranceFinderForm() {
 
     const bundleItem = {
       id: `curated-attar-coffret-${Date.now()}`,
-      name: `Bespoke Attar Coffret (${selectedAttars.length} Fragrances)`,
+      name: `Curated Fragrance Set (${selectedAttars.length} Products)`,
       category: 'Curated Sets',
       price: grandTotal,
       image: selectedPackaging?.image || '/images/exotic-box.png',
-      badge: activeArchetype ? activeArchetype.label : 'Bespoke Blend',
+      badge: selectedCategory || 'Curated Set',
+      currency: 'INR',
       quantity: 1,
       isCustomBundle: true,
       packagingTier: selectedPackaging?.name,
       packagingTierId: selectedPackaging?.id,
-      curatedAttars: selectedAttars.map((a) => a.name),
-      curatedAttarIds: selectedAttars.map((a) => a.id),
+      curatedProducts: selectedAttars.map((product) => product.name),
+      curatedProductIds: selectedAttars.map((product) => product.id),
       notes: {
-        top: selectedAttars.map((a) => a.notes.top).slice(0, 3).join(', '),
-        heart: selectedAttars.map((a) => a.notes.heart).slice(0, 3).join(', '),
-        base: selectedAttars.map((a) => a.notes.base).slice(0, 3).join(', '),
+        top: selectedAttars.map((product) => product.notes?.top).filter(Boolean).slice(0, 3).join(', '),
+        heart: selectedAttars.map((product) => product.notes?.heart).filter(Boolean).slice(0, 3).join(', '),
+        base: selectedAttars.map((product) => product.notes?.base).filter(Boolean).slice(0, 3).join(', '),
       },
     };
 
@@ -208,15 +219,15 @@ export function FragranceFinderForm() {
             Artisan Atelier Service
           </span>
           <DiffusionText as="h2" style={{ fontSize: 'var(--text-3xl)', marginBottom: '18px' }}>
-            Curate Your Bespoke Attar Set
+            Curate from the Published Collection
           </DiffusionText>
           <ScrollEncryptedText
-            text="Step into the royal perfume atelier. Select who you are curating for, choose your sensory olfactory accords, and watch our master-distilled formulations unfurl in real time at ₹999 per flacon."
+            text="Choose a product category, explore notes maintained by the atelier, and build a curated fragrance set from products currently available in the store."
             style={{ color: 'var(--ink-soft)', margin: '0 auto', fontSize: 'var(--text-base)' }}
           />
         </div>
 
-        {/* ── STEP 1: 5 BIG BUTTON OPTIONS (ARCHETYPES) ── */}
+        {/* Product categories are derived from the published catalogue. */}
         <div style={{ marginBottom: '40px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
             <div>
@@ -229,18 +240,18 @@ export function FragranceFinderForm() {
                   fontWeight: 600,
                 }}
               >
-                Step 1 • Fragrance Persona
+                Product Category
               </span>
               <h3 style={{ fontSize: 'var(--text-xl)', fontFamily: 'var(--font-display)', color: 'var(--ink)' }}>
-                Are You Buying For:
+                Browse the published collection
               </h3>
               <p style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-muted)', marginTop: '2px' }}>
-                Select an option below: For Him, For Her, Signature &amp; Shared, Sacred Blooms, or Sweet Elixir
+                Only published, in-stock INR products are available for this curated set.
               </p>
             </div>
-            {selectedArchetypeId && (
+            {selectedCategory && (
               <span style={{ fontSize: 'var(--text-xs)', color: 'var(--accent)' }}>
-                ✓ Selected: <strong>{activeArchetype?.label}</strong> (click any option to switch)
+                <EditorialIcon name="check" size={14} /> Selected: <strong>{selectedCategory}</strong>
               </span>
             )}
           </div>
@@ -253,18 +264,21 @@ export function FragranceFinderForm() {
               gap: '14px',
             }}
             role="radiogroup"
-            aria-label="Fragrance Persona Archetypes"
+            aria-label="Published product categories"
           >
-            {ARCHETYPES.map((arch) => {
-              const isSelected = selectedArchetypeId === arch.id;
+            {categories.map((category) => {
+              const isSelected = selectedCategory === category;
+              const productCount = availableProducts.filter(
+                (product) => product.category === category
+              ).length;
 
               return (
                 <motion.button
-                  key={arch.id}
+                  key={category}
                   type="button"
                   role="radio"
                   aria-checked={isSelected}
-                  onClick={() => handleSelectArchetype(arch.id)}
+                  onClick={() => handleSelectCategory(category)}
                   whileTap={!reducedMotion ? { scale: 0.97 } : undefined}
                   style={{
                     position: 'relative',
@@ -285,27 +299,10 @@ export function FragranceFinderForm() {
                       : 'none',
                     transition: 'border-color 200ms ease, background 200ms ease, box-shadow 200ms ease',
                   }}
-                  data-nav="finder-archetype"
+                  data-nav="finder-category"
                 >
-                  {/* Top Bar with Icon and Badge */}
+                  {/* Category selection state */}
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                    <span
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        width: '32px',
-                        height: '32px',
-                        borderRadius: '50%',
-                        background: isSelected ? 'var(--accent)' : 'var(--ground-field)',
-                        color: isSelected ? 'var(--ground)' : 'var(--accent)',
-                        fontSize: '1rem',
-                        fontWeight: 600,
-                        transition: 'background 200ms, color 200ms',
-                      }}
-                    >
-                      {arch.icon}
-                    </span>
                     {isSelected && (
                       <span
                         style={{
@@ -319,7 +316,7 @@ export function FragranceFinderForm() {
                           letterSpacing: '0.04em',
                         }}
                       >
-                        Active Persona ✓
+                        Selected <EditorialIcon name="check" size={14} />
                       </span>
                     )}
                   </div>
@@ -336,7 +333,7 @@ export function FragranceFinderForm() {
                         lineHeight: 1.2,
                       }}
                     >
-                      {arch.label}
+                      {category}
                     </h4>
                     <p
                       style={{
@@ -346,27 +343,32 @@ export function FragranceFinderForm() {
                         marginBottom: '8px',
                       }}
                     >
-                      {arch.tagline}
+                      {productCount} {productCount === 1 ? 'available product' : 'available products'}
                     </p>
                   </div>
 
                   {/* Bottom Metatag */}
                   <div style={{ marginTop: 'auto', paddingTop: '8px', borderTop: '1px solid var(--border)' }}>
                     <span style={{ fontSize: '0.7rem', color: isSelected ? 'var(--accent)' : 'var(--ink-muted)', fontWeight: 500 }}>
-                      {arch.category}
+                      Published collection
                     </span>
                   </div>
                 </motion.button>
               );
             })}
           </div>
+          {categories.length === 0 && (
+            <p style={{ color: 'var(--ink-muted)', marginTop: '16px' }}>
+              No published, in-stock INR products are available for this curated set.
+            </p>
+          )}
         </div>
 
         {/* ── STEP 2: SHOW NODES ONLY (No Perfumes Yet!) ── */}
         <AnimatePresence mode="wait">
-          {activeArchetype ? (
+          {selectedCategory ? (
             <motion.div
-              key={activeArchetype.id}
+              key={selectedCategory}
               initial={reducedMotion ? {} : { opacity: 0, y: 20 }}
               animate={reducedMotion ? {} : { opacity: 1, y: 0 }}
               exit={reducedMotion ? {} : { opacity: 0, y: -10 }}
@@ -406,7 +408,7 @@ export function FragranceFinderForm() {
                     </span>
                     <span style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-muted)' }}>•</span>
                     <span style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-soft)' }}>
-                      Curating for <strong>{activeArchetype.label}</strong>
+                      Browsing <strong>{selectedCategory}</strong> products
                     </span>
                   </div>
                   <h3
@@ -420,7 +422,7 @@ export function FragranceFinderForm() {
                     Select Your Olfactory Accords
                   </h3>
                   <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', maxWidth: '640px' }}>
-                    Select olfactory nodes below to diffuse formulations in real time. You can select <strong>at least 2 nodes</strong> to blend multi-layered accords. Perfume names remain concealed until you select nodes.
+                    Select one or more notes to find matching products. Product names appear only after you choose notes.
                   </p>
                 </div>
 
@@ -439,10 +441,8 @@ export function FragranceFinderForm() {
                     }}
                   >
                     {selectedNodes.length === 0
-                      ? '○ 0 nodes selected'
-                      : selectedNodes.length === 1
-                      ? '◐ 1 node active • Real-time formulations'
-                      : `● ${selectedNodes.length} nodes blended • Real-time formulations`}
+                      ? 'No notes selected'
+                      : `${selectedNodes.length} ${selectedNodes.length === 1 ? 'note' : 'notes'} selected`}
                   </div>
 
                   {selectedNodes.length > 0 && (
@@ -509,7 +509,10 @@ export function FragranceFinderForm() {
                       }}
                       data-nav="finder-node"
                     >
-                      {isNodeSelected ? `✓ ${node}` : `+ ${node}`}
+                      <>
+                        <EditorialIcon name={isNodeSelected ? 'check' : 'plus'} size={16} />
+                        {node}
+                      </>
                     </motion.button>
                   );
                 })}
@@ -528,15 +531,17 @@ export function FragranceFinderForm() {
                     gap: '12px',
                   }}
                 >
-                  <span style={{ color: 'var(--accent)', fontSize: '1.1rem' }}>✦</span>
+                  <span style={{ display: 'inline-flex', color: 'var(--accent)' }}>
+                    <EditorialIcon name="sparkle" size={18} />
+                  </span>
                   <span style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-soft)' }}>
-                    No perfumes are listed yet. Select an olfactory node above, and our formulations will diffuse here in real time.
+                    No scent notes have been added to the products in this category yet.
                   </span>
                 </div>
               )}
             </motion.div>
           ) : (
-            /* Prompt if no archetype is chosen yet */
+            /* Prompt until a published product category is selected */
             <motion.div
               initial={reducedMotion ? {} : { opacity: 0 }}
               animate={reducedMotion ? {} : { opacity: 1 }}
@@ -550,13 +555,13 @@ export function FragranceFinderForm() {
               }}
             >
               <span style={{ fontSize: '1.8rem', display: 'block', marginBottom: '8px', color: 'var(--accent)' }}>
-                ✦
+                <EditorialIcon name="sparkle" size={24} />
               </span>
               <h4 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-xl)', color: 'var(--ink)', marginBottom: '8px' }}>
-                Select an Olfactory Persona to Begin
+                Choose a Product Category
               </h4>
               <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)', maxWidth: '480px', margin: '0 auto' }}>
-                Choose who you are buying for above (For Him, For Her, Signature &amp; Shared, Sacred Blooms, or Sweet Elixir) to reveal the fragrance nodes.
+                Select a category above to explore notes and available products.
               </p>
             </motion.div>
           )}
@@ -564,7 +569,7 @@ export function FragranceFinderForm() {
 
         {/* ── STEP 3: REAL-TIME PERFUME RESULTS (Diffuses when nodes are selected) ── */}
         <AnimatePresence mode="wait">
-          {activeArchetype && selectedNodes.length >= 1 && (
+          {selectedCategory && selectedNodes.length >= 1 && (
             <motion.div
               key="perfume-results-container"
               initial={reducedMotion ? {} : { opacity: 0, y: 24, filter: 'blur(8px)' }}
@@ -612,7 +617,7 @@ export function FragranceFinderForm() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                   <input
                     type="search"
-                    placeholder="Search matched perfumes..."
+                    placeholder="                    Search matched products..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="input"
@@ -625,10 +630,10 @@ export function FragranceFinderForm() {
                       border: '1px solid var(--border)',
                       color: 'var(--ink)',
                     }}
-                    aria-label="Filter matching attar results"
+                    aria-label="Filter matching product results"
                   />
                   <span style={{ fontSize: 'var(--text-xs)', color: 'var(--accent)', fontWeight: 500, whiteSpace: 'nowrap' }}>
-                    ₹999 per flacon
+                    {matchingAttars.length} available
                   </span>
                 </div>
               </div>
@@ -645,7 +650,7 @@ export function FragranceFinderForm() {
                   }}
                 >
                   <p style={{ color: 'var(--ink-soft)', marginBottom: '8px' }}>
-                    No formulations match &ldquo;{searchQuery}&rdquo; under the selected notes.
+                    No published products match &ldquo;{searchQuery}&rdquo; under the selected notes.
                   </p>
                   <button
                     type="button"
@@ -713,13 +718,32 @@ export function FragranceFinderForm() {
                             flexShrink: 0,
                           }}
                         >
-                          <Image
-                            src={attar.image}
-                            alt={attar.name}
-                            fill
-                            sizes="68px"
-                            style={{ objectFit: 'cover' }}
-                          />
+                          {attar.image ? (
+                            <Image
+                              src={attar.image}
+                              alt={attar.name}
+                              fill
+                              sizes="68px"
+                              style={{ objectFit: 'cover' }}
+                            />
+                          ) : (
+                            <span
+                              style={{
+                                display: 'flex',
+                                width: '100%',
+                                height: '100%',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                padding: '6px',
+                                color: 'var(--ink-muted)',
+                                fontSize: '0.65rem',
+                                textAlign: 'center',
+                                overflowWrap: 'anywhere',
+                              }}
+                            >
+                              {attar.name}
+                            </span>
+                          )}
                           {isSelected && (
                             <div
                               style={{
@@ -734,7 +758,7 @@ export function FragranceFinderForm() {
                                 fontSize: '1.2rem',
                               }}
                             >
-                              ✓
+                              <EditorialIcon name="check" size={22} />
                             </div>
                           )}
                         </div>
@@ -794,12 +818,12 @@ export function FragranceFinderForm() {
                               marginBottom: '8px',
                             }}
                           >
-                            {attar.nodes.join(' • ')}
+                            {attar.nodes.join(', ')}
                           </p>
 
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <span style={{ fontSize: '0.86rem', color: 'var(--accent)', fontWeight: 600 }}>
-                              {formatPrice(BASE_ATTAR_PRICE)}
+                              {formatPrice(attar.price, attar.currency)}
                             </span>
                             <span
                               style={{
@@ -813,7 +837,9 @@ export function FragranceFinderForm() {
                                 transition: 'background 160ms, color 160ms',
                               }}
                             >
-                              {isSelected ? 'Selected ✓' : '+ Select'}
+                              {isSelected
+                                ? <>Selected <EditorialIcon name="check" size={14} /></>
+                                : <><EditorialIcon name="plus" size={14} /> Select</>}
                             </span>
                           </div>
                         </div>
@@ -878,7 +904,7 @@ export function FragranceFinderForm() {
                   Select Artisanal Presentation Box
                 </h3>
                 <p style={{ fontSize: 'var(--text-sm)', color: 'var(--ink-soft)' }}>
-                  Every attar is cushioned in crystal flacons. Choose how your bespoke curation arrives.
+                  Choose presentation packaging for your curated products.
                 </p>
               </div>
 
@@ -1006,18 +1032,18 @@ export function FragranceFinderForm() {
         >
           <div>
             <div style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              Your Curated Formulation Order {activeArchetype ? `• ${activeArchetype.label}` : ''}
+              Your Curated Formulation Order {selectedCategory ? `— ${selectedCategory}` : ''}
             </div>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px' }}>
               <span style={{ fontSize: 'var(--text-xl)', fontWeight: 600, color: 'var(--ink)' }}>
-                {selectedAttars.length} {selectedAttars.length === 1 ? 'Attar' : 'Attars'} Selected
+                {selectedAttars.length} {selectedAttars.length === 1 ? 'Product' : 'Products'} Selected
               </span>
               <span style={{ fontSize: 'var(--text-sm)', color: 'var(--accent)' }}>
                 {selectedPackaging ? `+ ${selectedPackaging.name}` : ''}
               </span>
             </div>
             <div style={{ fontSize: 'var(--text-xs)', color: 'var(--ink-soft)' }}>
-              ({selectedAttars.length} × ₹999) + ₹{packagingPrice} packaging
+              {formatPrice(attarsSubtotal)} in products + {formatPrice(packagingPrice)} packaging
             </div>
           </div>
 
@@ -1045,9 +1071,9 @@ export function FragranceFinderForm() {
               data-nav="finder-add-cart"
             >
               {justAdded
-                ? 'Added to Royal Vault ✓'
+                ? <>Added to Royal Vault <EditorialIcon name="check" size={16} /></>
                 : selectedAttars.length === 0
-                ? 'Select At Least 1 Attar'
+                ? 'Select At Least 1 Product'
                 : `Add Curated Set • ${formatPrice(grandTotal)}`}
             </button>
           </div>

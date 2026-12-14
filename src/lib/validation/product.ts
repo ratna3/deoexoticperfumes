@@ -120,6 +120,28 @@ export const productUpsertSchema = z
       .transform((s) => s.trim().replace(/\s+/g, ' '))
       .pipe(z.string().max(200))
       .default(''),
+    applicationText: z.string().trim().pipe(z.string().max(5000)).default(''),
+    careText: z.string().trim().pipe(z.string().max(5000)).default(''),
+    notesTop: z
+      .string()
+      .transform((s) => s.trim().replace(/\s+/g, ' '))
+      .pipe(z.string().max(300))
+      .default(''),
+    notesHeart: z
+      .string()
+      .transform((s) => s.trim().replace(/\s+/g, ' '))
+      .pipe(z.string().max(300))
+      .default(''),
+    notesBase: z
+      .string()
+      .transform((s) => s.trim().replace(/\s+/g, ' '))
+      .pipe(z.string().max(300))
+      .default(''),
+    distillation: z.string().trim().pipe(z.string().max(160)).default(''),
+    longevity: z.string().trim().pipe(z.string().max(160)).default(''),
+    sillage: z.string().trim().pipe(z.string().max(160)).default(''),
+    origin: z.string().trim().pipe(z.string().max(160)).default(''),
+    purity: z.string().trim().pipe(z.string().max(160)).default(''),
     slug: z
       .string()
       .transform((s) => s.trim().toLowerCase())
@@ -134,7 +156,7 @@ export const productUpsertSchema = z
     basePrice: decimalStringSchema,
     currency: z.enum(PRODUCT_CURRENCIES).default('INR'),
     status: z.enum(PRODUCT_STATUSES).default('draft'),
-    category: z.enum(PRODUCT_CATEGORIES).default('Attar'),
+    category: z.enum(PRODUCT_CATEGORIES),
     badge: z
       .union([z.string().trim().max(40), z.null()])
       .optional()

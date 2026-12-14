@@ -1,6 +1,6 @@
-import { products } from './data/products';
+import { getDbProducts } from './lib/db';
 
-export default function sitemap() {
+export default async function sitemap() {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://deoexoticperfumes.vercel.app';
   const currentDate = new Date().toISOString();
 
@@ -43,6 +43,7 @@ export default function sitemap() {
     },
   ];
 
+  const products = await getDbProducts();
   const productRoutes = products.map((product) => ({
     url: `${baseUrl}/product/${product.id}`,
     lastModified: currentDate,

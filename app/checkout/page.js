@@ -9,6 +9,7 @@ import { useCart } from '../context/CartContext';
 import { formatPrice } from '../data/products';
 import { PAYMENT_METHODS } from '../data/payment-methods';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { EditorialIcon } from '@/components/ui/editorial-icon';
 import styles from './checkout.module.css';
 
 export default function CheckoutPage() {
@@ -94,7 +95,7 @@ export default function CheckoutPage() {
             price: i.price,
             quantity: i.quantity,
             isCustomBundle: i.isCustomBundle,
-            curatedAttarIds: i.curatedAttarIds,
+            curatedProductIds: i.curatedProductIds,
             packagingTierId: i.packagingTierId
           })),
           totalAmount: totalPrice
@@ -127,7 +128,7 @@ export default function CheckoutPage() {
       <div className={styles.successPage}>
         <div className="container">
           <div className={styles.successCard}>
-            <div className={styles.successIcon}>✨</div>
+            <div className={styles.successIcon}><EditorialIcon name="sparkle" size={48} /></div>
             <span className={styles.orderBadge}>Order Confirmed</span>
             <h1 className={styles.successTitle}>Thank You, {orderComplete.name}</h1>
             <p className={styles.orderRef}>
@@ -423,7 +424,7 @@ export default function CheckoutPage() {
               </div>
 
               <div className={styles.guaranteeBox}>
-                <p>🏺 <strong>Direct from Distiller Guarantee:</strong> Every flacon is freshly filled, non-diluted, and free from synthetic binders.</p>
+                <p><strong>Direct from Distiller Guarantee:</strong> Every flacon is freshly filled, non-diluted, and free from synthetic binders.</p>
               </div>
             </div>
           </aside>

@@ -60,6 +60,14 @@ describe('Zod Cave Guard - Product & Query Validation', () => {
     }
   });
 
+  it('requires an explicit category instead of defaulting new products to Attar', () => {
+    const parsed = productUpsertSchema.safeParse({
+      ...validBaseProduct,
+      category: '',
+    });
+    expect(parsed.success).toBe(false);
+  });
+
   it('rejects extra smuggled fields like isAdmin: true (.strict())', () => {
     const parsed = productUpsertSchema.safeParse({
       ...validBaseProduct,

@@ -1,19 +1,12 @@
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import { products } from '../../data/products';
-import { getDbProductById } from '../../lib/db';
+import { getDbProductById, getDbProducts } from '../../lib/db';
 import { ProductDetailSkeleton } from '../../components/Skeleton';
 import ProductDetailClient from './ProductDetailClient';
 
 export const dynamic = 'force-dynamic';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://deoexoticperfumes.vercel.app';
-
-export function generateStaticParams() {
-  return products.map((product) => ({
-    id: product.id,
-  }));
-}
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
@@ -28,7 +21,11 @@ export async function generateMetadata({ params }) {
 
   const title = `${product.name} — Handcrafted ${product.category} | Deo Exotic`;
   const description = product.tagline || product.description;
-  const imageUrl = product.image.startsWith('http') ? product.image : `${siteUrl}${product.image}`;
+  const imageUrl = product.image
+    ? product.image.startsWith('http')
+      ? product.image
+      : `${siteUrl}${product.image}`
+    : null;
 
   return {
     title,
@@ -41,20 +38,24 @@ export async function generateMetadata({ params }) {
       description,
       url: `${siteUrl}/product/${product.id}`,
       type: 'article',
-      images: [
-        {
-          url: imageUrl,
-          width: 1000,
-          height: 1000,
-          alt: `${product.name} Luxury Flacon`,
-        },
-      ],
+      ...(imageUrl
+        ? {
+            images: [
+              {
+                url: imageUrl,
+                width: 1000,
+                height: 1000,
+                alt: `${product.name} Luxury Flacon`,
+              },
+            ],
+          }
+        : {}),
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: [imageUrl],
+      ...(imageUrl ? { images: [imageUrl] } : {}),
     },
   };
 }
@@ -67,13 +68,25 @@ export default async function ProductDetailPage({ params }) {
     notFound();
   }
 
-  const imageUrl = product.image.startsWith('http') ? product.image : `${siteUrl}${product.image}`;
+  const catalog = await getDbProducts();
+  const relatedProducts = catalog
+    .filter((candidate) => candidate.id !== product.id)
+    .sort(
+      (a, b) =>
+        Number(b.category === product.category) - Number(a.category === product.category)
+    )
+    .slice(0, 3);
+  const imageUrl = product.image
+    ? product.image.startsWith('http')
+      ? product.image
+      : `${siteUrl}${product.image}`
+    : null;
 
   const productJsonLd = {
     '@context': 'https://schema.org/',
     '@type': 'Product',
     name: product.name,
-    image: [imageUrl],
+    ...(imageUrl ? { image: [imageUrl] } : {}),
     description: product.description || product.tagline,
     sku: `DEO-${product.id}`,
     brand: {
@@ -83,7 +96,7 @@ export default async function ProductDetailPage({ params }) {
     offers: {
       '@type': 'Offer',
       url: `${siteUrl}/product/${product.id}`,
-      priceCurrency: 'INR',
+      priceCurrency: product.currency,
       price: product.price,
       itemCondition: 'https://schema.org/NewCondition',
       availability: product.inStock !== false
@@ -94,28 +107,6 @@ export default async function ProductDetailPage({ params }) {
         name: 'Deo Exotic',
       },
     },
-    ...(product.reviews && product.reviews.length > 0 ? {
-      aggregateRating: {
-        '@type': 'AggregateRating',
-        ratingValue: (
-          product.reviews.reduce((acc, r) => acc + (r.rating || 5), 0) / product.reviews.length
-        ).toFixed(1),
-        reviewCount: product.reviews.length,
-      },
-      review: product.reviews.map((rev) => ({
-        '@type': 'Review',
-        author: {
-          '@type': 'Person',
-          name: rev.author,
-        },
-        datePublished: rev.date || '2026-10-01',
-        reviewBody: rev.comment,
-        reviewRating: {
-          '@type': 'Rating',
-          ratingValue: rev.rating || 5,
-        },
-      })),
-    } : {}),
   };
 
   return (
@@ -125,7 +116,7 @@ export default async function ProductDetailPage({ params }) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
       />
       <Suspense fallback={<ProductDetailSkeleton />}>
-        <ProductDetailClient product={product} />
+        <ProductDetailClient product={product} relatedProducts={relatedProducts} />
       </Suspense>
     </>
   );

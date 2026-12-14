@@ -6,6 +6,7 @@ import { Breadcrumbs } from '../components/Breadcrumbs';
 import { DiffusionText } from '@/components/ui/diffusion-text';
 import { ScrollEncryptedText } from '@/components/ui/scroll-encrypted-text';
 import { FragranceFinderForm } from '@/components/finder/fragrance-finder-form';
+import { EditorialIcon } from '@/components/ui/editorial-icon';
 import styles from './contact.module.css';
 
 const faqs = [
@@ -111,7 +112,7 @@ export function ContactClient() {
 
                 <div className={styles.contactList}>
                   <div className={styles.contactItem}>
-                    <span className={styles.contactIcon}>✉️</span>
+                    <span className={styles.contactIcon}><EditorialIcon name="mail" size={24} /></span>
                     <div>
                       <span className={styles.contactLabel}>Official Concierge Email</span>
                       <a href="mailto:deoexoticattalko@gmail.com" className={styles.contactLink}>
@@ -121,7 +122,7 @@ export function ContactClient() {
                   </div>
 
                   <div className={styles.contactItem}>
-                    <span className={styles.contactIcon}>📞</span>
+                    <span className={styles.contactIcon}><EditorialIcon name="phone" size={24} /></span>
                     <div>
                       <span className={styles.contactLabel}>Customer Care & WhatsApp</span>
                       <a href="https://wa.me/919999999999" target="_blank" rel="noopener noreferrer" className={styles.contactLink}>
@@ -131,7 +132,7 @@ export function ContactClient() {
                   </div>
 
                   <div className={styles.contactItem}>
-                    <span className={styles.contactIcon}>🏛️</span>
+                    <span className={styles.contactIcon}><EditorialIcon name="building" size={24} /></span>
                     <div>
                       <span className={styles.contactLabel}>Distillery & Headquarters</span>
                       <p className={styles.contactVal}>
@@ -142,7 +143,7 @@ export function ContactClient() {
                   </div>
 
                   <div className={styles.contactItem}>
-                    <span className={styles.contactIcon}>⏱️</span>
+                    <span className={styles.contactIcon}><EditorialIcon name="clock" size={24} /></span>
                     <div>
                       <span className={styles.contactLabel}>Atelier Hours</span>
                       <p className={styles.contactVal}>
@@ -179,7 +180,7 @@ export function ContactClient() {
               <div className={styles.formCard}>
                 {submitted ? (
                   <div className={styles.formSuccess}>
-                    <span className={styles.successIcon}>✓</span>
+                    <EditorialIcon name="check" size={24} className={styles.successIcon} />
                     <h2>Inquiry Transmitted with Honour</h2>
                     <p>
                       Thank you, <strong>{form.name}</strong>. Your message has been sent to our master distillers at <strong>deoexoticattalko@gmail.com</strong>. We shall review your consultation and reply to <strong>{form.email}</strong> within 6 business hours.

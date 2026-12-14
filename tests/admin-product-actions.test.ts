@@ -91,6 +91,16 @@ describe('admin product actions', () => {
       subtitle: '',
       slug: 'test-fragrance',
       descriptionHtml: '',
+      applicationText: 'Apply to pulse points.',
+      careText: 'Store away from direct light.',
+      notesTop: 'Bergamot',
+      notesHeart: 'Rose',
+      notesBase: 'Sandalwood',
+      distillation: 'Copper still',
+      longevity: 'Long wear',
+      sillage: 'Moderate',
+      origin: 'Kannauj',
+      purity: 'Alcohol-free oil',
       basePrice: '1599.00',
       currency: 'INR',
       status: 'draft',
@@ -119,7 +129,15 @@ describe('admin product actions', () => {
     expect(batch.mock.calls[0][0]).toHaveLength(3);
     expect(insertedValues).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ id: result.data.id, slug: 'test-fragrance' }),
+        expect.objectContaining({
+          id: result.data.id,
+          slug: 'test-fragrance',
+          notesTop: 'Bergamot',
+          notesHeart: 'Rose',
+          notesBase: 'Sandalwood',
+          applicationText: 'Apply to pulse points.',
+          careText: 'Store away from direct light.',
+        }),
         expect.arrayContaining([
           expect.objectContaining({ productId: result.data.id, value: '12ml' }),
         ]),

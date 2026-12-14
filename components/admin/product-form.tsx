@@ -23,6 +23,16 @@ interface InitialProductData {
   subtitle: string;
   slug: string;
   descriptionHtml: string;
+  applicationText: string;
+  careText: string;
+  notesTop: string;
+  notesHeart: string;
+  notesBase: string;
+  distillation: string;
+  longevity: string;
+  sillage: string;
+  origin: string;
+  purity: string;
   basePrice: string;
   currency: (typeof PRODUCT_CURRENCIES)[number];
   status: (typeof PRODUCT_STATUSES)[number];
@@ -42,15 +52,25 @@ export function ProductForm({ initialData }: { initialData?: InitialProductData 
   const [slug, setSlug] = useState(initialData?.slug ?? '');
   const [slugTouched, setSlugTouched] = useState(isEditing);
   const [descriptionHtml, setDescriptionHtml] = useState(initialData?.descriptionHtml ?? '');
-  const [basePrice, setBasePrice] = useState(initialData?.basePrice ?? '999.00');
+  const [applicationText, setApplicationText] = useState(initialData?.applicationText ?? '');
+  const [careText, setCareText] = useState(initialData?.careText ?? '');
+  const [notesTop, setNotesTop] = useState(initialData?.notesTop ?? '');
+  const [notesHeart, setNotesHeart] = useState(initialData?.notesHeart ?? '');
+  const [notesBase, setNotesBase] = useState(initialData?.notesBase ?? '');
+  const [distillation, setDistillation] = useState(initialData?.distillation ?? '');
+  const [longevity, setLongevity] = useState(initialData?.longevity ?? '');
+  const [sillage, setSillage] = useState(initialData?.sillage ?? '');
+  const [origin, setOrigin] = useState(initialData?.origin ?? '');
+  const [purity, setPurity] = useState(initialData?.purity ?? '');
+  const [basePrice, setBasePrice] = useState(initialData?.basePrice ?? '');
   const [currency, setCurrency] = useState<(typeof PRODUCT_CURRENCIES)[number]>(
     initialData?.currency ?? 'INR'
   );
   const [status, setStatus] = useState<(typeof PRODUCT_STATUSES)[number]>(
     initialData?.status ?? 'draft'
   );
-  const [category, setCategory] = useState<(typeof PRODUCT_CATEGORIES)[number]>(
-    initialData?.category ?? 'Attar'
+  const [category, setCategory] = useState<(typeof PRODUCT_CATEGORIES)[number] | ''>(
+    initialData?.category ?? ''
   );
   const [badge, setBadge] = useState(initialData?.badge ?? '');
   const [featured, setFeatured] = useState(initialData?.featured ?? false);
@@ -58,12 +78,12 @@ export function ProductForm({ initialData }: { initialData?: InitialProductData 
   const [variants, setVariants] = useState<ProductVariantInput[]>(
     initialData?.variants ?? [
       {
-        name: 'Size',
-        value: '12ml',
+        name: '',
+        value: '',
         sku: '',
-        price: '999.00',
+        price: '',
         compareAtPrice: null,
-        stock: 25,
+        stock: 0,
         position: 0,
       },
     ]
@@ -98,6 +118,16 @@ export function ProductForm({ initialData }: { initialData?: InitialProductData 
       subtitle,
       slug,
       descriptionHtml,
+      applicationText,
+      careText,
+      notesTop,
+      notesHeart,
+      notesBase,
+      distillation,
+      longevity,
+      sillage,
+      origin,
+      purity,
       basePrice,
       currency,
       status,
@@ -283,10 +313,13 @@ export function ProductForm({ initialData }: { initialData?: InitialProductData 
               className={styles.select}
               value={category}
               onChange={(e) => {
-                setCategory(e.target.value as (typeof PRODUCT_CATEGORIES)[number]);
+                setCategory(e.target.value as (typeof PRODUCT_CATEGORIES)[number] | '');
                 setDirty(true);
               }}
             >
+              <option value="" disabled>
+                Select a category
+              </option>
               {PRODUCT_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
                   {c}
@@ -365,6 +398,104 @@ export function ProductForm({ initialData }: { initialData?: InitialProductData 
             {errors.descriptionHtml}
           </p>
         )}
+      </div>
+
+      <div className={styles.card}>
+        <h2 style={{ fontSize: '1.1rem', marginTop: 0, marginBottom: 8 }}>
+          Olfactory Composition Pyramid
+        </h2>
+        <p style={{ marginTop: 0, marginBottom: 16, color: 'var(--ink-muted)' }}>
+          Separate note names with commas. These values appear in the expandable product-page pyramid.
+        </p>
+        <div className={styles.formGrid}>
+          {[
+            { id: 'notes-top', label: 'Head notes (top)', value: notesTop, setValue: setNotesTop, error: errors.notesTop },
+            { id: 'notes-heart', label: 'Heart notes (core)', value: notesHeart, setValue: setNotesHeart, error: errors.notesHeart },
+            { id: 'notes-base', label: 'Base notes (grounding)', value: notesBase, setValue: setNotesBase, error: errors.notesBase },
+          ].map((field) => (
+            <div className={styles.fieldGroup} key={field.id}>
+              <label className={styles.fieldLabel} htmlFor={field.id}>{field.label}</label>
+              <textarea
+                id={field.id}
+                className={styles.input}
+                rows={3}
+                maxLength={300}
+                value={field.value}
+                onChange={(event) => {
+                  field.setValue(event.target.value);
+                  setDirty(true);
+                }}
+              />
+              {field.error && <span className={styles.fieldError}>{field.error}</span>}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className={styles.card}>
+        <h2 style={{ fontSize: '1.1rem', marginTop: 0, marginBottom: 16 }}>Wear Profile</h2>
+        <div className={styles.formGrid}>
+          {[
+            { id: 'prod-distillation', label: 'Distillation', value: distillation, setValue: setDistillation },
+            { id: 'prod-longevity', label: 'Longevity', value: longevity, setValue: setLongevity },
+            { id: 'prod-sillage', label: 'Sillage', value: sillage, setValue: setSillage },
+            { id: 'prod-origin', label: 'Origin', value: origin, setValue: setOrigin },
+            { id: 'prod-purity', label: 'Purity statement', value: purity, setValue: setPurity },
+          ].map((field) => (
+            <div className={styles.fieldGroup} key={field.id}>
+              <label className={styles.fieldLabel} htmlFor={field.id}>{field.label}</label>
+              <input
+                id={field.id}
+                className={styles.input}
+                maxLength={160}
+                value={field.value}
+                onChange={(event) => {
+                  field.setValue(event.target.value);
+                  setDirty(true);
+                }}
+              />
+              {errors[field.id.replace('prod-', '')] && (
+                <span className={styles.fieldError}>{errors[field.id.replace('prod-', '')]}</span>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className={styles.card}>
+        <h2 style={{ fontSize: '1.1rem', marginTop: 0, marginBottom: 16 }}>Application & Care</h2>
+        <div className={styles.formGrid}>
+          <div className={styles.fieldGroup}>
+            <label className={styles.fieldLabel} htmlFor="prod-application">Application ritual</label>
+            <textarea
+              id="prod-application"
+              className={styles.input}
+              rows={4}
+              maxLength={5000}
+              value={applicationText}
+              onChange={(event) => {
+                setApplicationText(event.target.value);
+                setDirty(true);
+              }}
+            />
+            {errors.applicationText && <span className={styles.fieldError}>{errors.applicationText}</span>}
+          </div>
+          <div className={styles.fieldGroup}>
+            <label className={styles.fieldLabel} htmlFor="prod-care">Packaging & care</label>
+            <textarea
+              id="prod-care"
+              className={styles.input}
+              rows={4}
+              maxLength={5000}
+              value={careText}
+              onChange={(event) => {
+                setCareText(event.target.value);
+                setDirty(true);
+              }}
+            />
+            {errors.careText && <span className={styles.fieldError}>{errors.careText}</span>}
+          </div>
+        </div>
       </div>
 
       <div className={styles.card}>
