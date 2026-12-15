@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { DiffusionText } from '@/components/ui/diffusion-text';
 import { ScrollEncryptedText } from '@/components/ui/scroll-encrypted-text';
-import { FragranceFinderForm } from '@/components/finder/fragrance-finder-form';
 import { EditorialIcon } from '@/components/ui/editorial-icon';
 import styles from './contact.module.css';
 
@@ -337,7 +336,6 @@ export function ContactClient() {
           </section>
         </div>
       </section>
-      <FragranceFinderForm />
     </div>
   );
 }

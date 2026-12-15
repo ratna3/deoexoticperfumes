@@ -28,6 +28,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               <Link href="/admin/products/new" className={styles.adminNavLink}>
                 + Add Product
               </Link>
+              <Link href="/admin/fragrances" className={styles.adminNavLink}>
+                AromaPick Fragrances
+              </Link>
               <Link href="/admin/audit" className={styles.adminNavLink}>
                 Audit Log
               </Link>

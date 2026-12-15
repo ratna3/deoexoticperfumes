@@ -1,28 +1,29 @@
+import Link from 'next/link';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { DiffusionText } from '@/components/ui/diffusion-text';
 import { ScrollEncryptedText } from '@/components/ui/scroll-encrypted-text';
-import { FragranceFinderForm } from '@/components/finder/fragrance-finder-form';
-import { getDbProducts } from '@/app/lib/db';
-import styles from '../about/about.module.css';
+import { getAromaPickFragrances } from '@/src/lib/aromapick';
+import styles from './aromapick.module.css';
+import aboutStyles from '../about/about.module.css';
 
 export const metadata = {
-  title: 'AromaPick — Product Curation',
+  title: 'AromaPick — Find Your Fragrance | Deo Exotic',
   description:
-    'Curate a fragrance set from the published Deo Exotic collection. Explore product notes and choose presentation packaging.',
+    'Explore Deo Exotic fragrance profiles, their scent notes, and optional familiar scent inspirations.',
   alternates: {
     canonical: '/aromapick',
   },
   openGraph: {
-    title: 'AromaPick — Product Curation | Deo Exotic Perfumers',
+    title: 'AromaPick — Find Your Fragrance | Deo Exotic Perfumers',
     description:
-      'Explore published fragrances, choose products by their olfactory notes, and curate a set with presentation packaging.',
+      'Explore fragrance profiles and notes from Deo Exotic.',
     url: 'https://deoexoticperfumes.vercel.app/aromapick',
     images: [
       {
         url: '/images/Treasure-box.png',
         width: 1200,
         height: 630,
-        alt: 'AromaPick product curation by Deo Exotic Perfumers',
+        alt: 'AromaPick fragrance profiles by Deo Exotic Perfumers',
       },
     ],
   },
@@ -31,30 +32,61 @@ export const metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function AromaPickPage() {
-  const products = await getDbProducts();
+  const fragrances = await getAromaPickFragrances();
   const breadcrumbs = [
     { label: 'Home', href: '/' },
     { label: 'AromaPick' },
   ];
 
   return (
-    <div className={styles.aboutPage}>
-      <section className={styles.heroSection}>
+    <div className={aboutStyles.aboutPage}>
+      <section className={aboutStyles.heroSection}>
         <div className="container">
           <Breadcrumbs items={breadcrumbs} />
-          <span className={styles.eyebrow}>Bespoke Olfactory Curation</span>
-          <DiffusionText as="h1" className={styles.heroTitle}>
-            AromaPick Atelier
+          <span className={aboutStyles.eyebrow}>AromaPick Fragrance Guide</span>
+          <DiffusionText as="h1" className={aboutStyles.heroTitle}>
+            Find Your Fragrance
           </DiffusionText>
           <ScrollEncryptedText
-            text="Choose from products currently published in the store, explore their notes, and build a curated fragrance set."
-            className={styles.heroLead}
+            text="Explore our fragrance profiles, discover the notes, and find a scent that feels familiar."
+            className={aboutStyles.heroLead}
             delay={0.15}
           />
         </div>
       </section>
 
-      <FragranceFinderForm products={products} />
+      <section className={`${styles.catalogSection} section`}>
+        <div className="container">
+          <div className={styles.catalogHeader}>
+            <h2 className={styles.catalogTitle}>Fragrance Profiles</h2>
+            <Link href="/shop" className="btn btn-ghost">
+              Explore the Shop
+            </Link>
+          </div>
+
+          {fragrances.length === 0 ? (
+            <p className={styles.emptyState}>
+              Fragrance profiles are being prepared. Please check back soon.
+            </p>
+          ) : (
+            <div className={styles.fragranceList}>
+              {fragrances.map((fragrance) => (
+                <article className={styles.fragrance} key={fragrance.id}>
+                  <div className={styles.fragranceHeading}>
+                    <h3 className={styles.fragranceName}>{fragrance.name}</h3>
+                    {fragrance.similarTo && (
+                      <p className={styles.similarTo}>
+                        Smells similar to <span>{fragrance.similarTo}</span>
+                      </p>
+                    )}
+                  </div>
+                  <p className={styles.notes}>{fragrance.notes}</p>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

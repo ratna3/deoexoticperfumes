@@ -7,7 +7,7 @@ import type { BatchItem } from 'drizzle-orm/batch';
 import { and, asc, eq, inArray, ne } from 'drizzle-orm';
 import { z } from 'zod';
 import { getDb } from '@/src/db';
-import { auditLogs, productImages, products, productVariants } from '@/src/db/schema';
+import { aromaFragrances, auditLogs, productImages, products, productVariants } from '@/src/db/schema';
 import { requireAdminSession, UnauthorizedAdminError } from '@/src/lib/admin-auth';
 import { checkRateLimit } from '@/src/lib/rate-limit';
 import { sanitizeProductHtml } from '@/src/lib/sanitize';
@@ -19,6 +19,7 @@ import {
   productUpsertSchema,
   uuidParamSchema,
 } from '@/src/lib/validation/product';
+import { aromaPickFragranceSchema } from '@/src/lib/validation/aromapick';
 
 export type ActionResult<T = undefined> =
   | { ok: true; data: T }
@@ -473,5 +474,73 @@ export async function deleteOrphanBlobAction(rawUrl: unknown): Promise<ActionRes
     }
     logServerError('[Admin] deleteOrphanBlobAction failed:', error);
     return { ok: false, error: 'Unable to remove image. Please try again.' };
+  }
+}
+
+export async function saveAromaPickFragranceAction(
+  _previousState: ActionResult<{ id: string; name: string }>,
+  formData: FormData
+): Promise<ActionResult<{ id: string; name: string }>> {
+  try {
+    const admin = await requireAdminSession();
+    const rate = await checkRateLimit(`admin-mut:${admin.email}`, 30, 60_000);
+    if (!rate.allowed) {
+      return { ok: false, error: 'Too many requests. Please wait a moment.' };
+    }
+
+    const parsed = aromaPickFragranceSchema.safeParse({
+      name: formData.get('name'),
+      similarTo: formData.get('similarTo') ?? '',
+      notes: formData.get('notes'),
+    });
+    if (!parsed.success) {
+      const fieldErrors: Record<string, string> = {};
+      for (const issue of parsed.error.issues) {
+        const key = issue.path.join('.') || 'form';
+        if (!fieldErrors[key]) {
+          fieldErrors[key] = issue.message;
+        }
+      }
+      return {
+        ok: false,
+        error: parsed.error.issues[0]?.message || 'Validation failed. Please check your inputs.',
+        fieldErrors,
+      };
+    }
+
+    const fragranceId = randomUUID();
+    const ip = await getClientIp();
+    const db = getDb();
+
+    await db.batch([
+      db.insert(aromaFragrances).values({
+        id: fragranceId,
+        name: parsed.data.name,
+        similarTo: parsed.data.similarTo,
+        notes: parsed.data.notes,
+      }),
+      db.insert(auditLogs).values({
+        adminEmail: admin.email,
+        action: 'create',
+        entity: 'aromapick_fragrance',
+        entityId: fragranceId,
+        diff: {
+          name: parsed.data.name,
+          similarTo: parsed.data.similarTo,
+        },
+        ip,
+      }),
+    ]);
+
+    revalidatePath('/admin/fragrances');
+    revalidatePath('/admin/audit');
+    revalidatePath('/aromapick');
+    return { ok: true, data: { id: fragranceId, name: parsed.data.name } };
+  } catch (error) {
+    if (error instanceof UnauthorizedAdminError) {
+      return { ok: false, error: error.message };
+    }
+    logServerError('[Admin] saveAromaPickFragranceAction failed:', error);
+    return { ok: false, error: 'Unable to save fragrance. Please try again.' };
   }
 }

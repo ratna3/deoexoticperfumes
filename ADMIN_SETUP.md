@@ -41,6 +41,10 @@ Run Drizzle migrations against your Neon database:
 npm run db:migrate
 ```
 
+The AromaPick fragrance catalog uses the `aromapick_fragrances` table. Admins can add
+fragrance names, optional similar-to names, and notes at `/admin/fragrances`; entries
+appear on the public `/aromapick` page. Run the migration before using the new page.
+
 Optionally import the existing static storefront products into Neon (idempotent):
 
 ```bash

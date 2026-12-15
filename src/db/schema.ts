@@ -50,6 +50,19 @@ export const products = pgTable(
   ]
 );
 
+export const aromaFragrances = pgTable(
+  'aromapick_fragrances',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    name: text('name').notNull(),
+    similarTo: text('similar_to'),
+    notes: text('notes').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index('aromapick_fragrances_name_idx').on(table.name)]
+);
+
 export const productImages = pgTable(
   'product_images',
   {
@@ -146,6 +159,7 @@ export const orders = pgTable(
 );
 
 export type ProductRow = typeof products.$inferSelect;
+export type AromaFragranceRow = typeof aromaFragrances.$inferSelect;
 export type ProductImageRow = typeof productImages.$inferSelect;
 export type ProductVariantRow = typeof productVariants.$inferSelect;
 export type AuditLogRow = typeof auditLogs.$inferSelect;

@@ -1,7 +1,7 @@
 import 'server-only';
 import { and, asc, desc, eq, ilike, or, sql } from 'drizzle-orm';
 import { getDb } from '@/src/db';
-import { auditLogs, productImages, products, productVariants } from '@/src/db/schema';
+import { aromaFragrances, auditLogs, productImages, products, productVariants } from '@/src/db/schema';
 import { requireAdminSession } from '@/src/lib/admin-auth';
 import { auditListQuerySchema, productListQuerySchema } from '@/src/lib/validation/query';
 import { uuidParamSchema } from '@/src/lib/validation/product';
@@ -169,4 +169,19 @@ export async function getAdminAuditLogs(rawQuery: Record<string, unknown>) {
     totalPages: Math.max(1, Math.ceil(total / query.pageSize)),
     query,
   };
+}
+
+export async function getAdminAromaPickFragrances() {
+  await requireAdminSession();
+
+  return getDb()
+    .select({
+      id: aromaFragrances.id,
+      name: aromaFragrances.name,
+      similarTo: aromaFragrances.similarTo,
+      notes: aromaFragrances.notes,
+      createdAt: aromaFragrances.createdAt,
+    })
+    .from(aromaFragrances)
+    .orderBy(desc(aromaFragrances.createdAt), asc(aromaFragrances.name));
 }

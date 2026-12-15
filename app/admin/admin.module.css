@@ -66,6 +66,44 @@
   margin: 0;
 }
 
+.sectionTitle {
+  margin: 0 0 8px;
+  font-size: var(--text-xl);
+  font-weight: 500;
+}
+
+.formDescription {
+  margin: 0 0 20px;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.formError,
+.formSuccess {
+  margin: 16px 0;
+  font-size: var(--text-sm);
+}
+
+.formError {
+  color: #ff7b86;
+}
+
+.formSuccess {
+  color: #81c784;
+}
+
+.fragranceNotesInput {
+  min-height: 120px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.aromaNotesCell {
+  max-width: 520px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .card {
   background: var(--ground-raised);
   border: 1px solid var(--border);
