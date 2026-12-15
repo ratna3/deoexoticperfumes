@@ -492,6 +492,9 @@ export async function saveAromaPickFragranceAction(
       name: formData.get('name'),
       similarTo: formData.get('similarTo') ?? '',
       notes: formData.get('notes'),
+      noteTags: formData.getAll('noteTags'),
+      audienceCategories: formData.getAll('audienceCategories'),
+      price: formData.get('price'),
     });
     if (!parsed.success) {
       const fieldErrors: Record<string, string> = {};
@@ -518,6 +521,9 @@ export async function saveAromaPickFragranceAction(
         name: parsed.data.name,
         similarTo: parsed.data.similarTo,
         notes: parsed.data.notes,
+        noteTags: parsed.data.noteTags,
+        audienceCategories: parsed.data.audienceCategories,
+        price: String(parsed.data.price),
       }),
       db.insert(auditLogs).values({
         adminEmail: admin.email,
@@ -527,6 +533,9 @@ export async function saveAromaPickFragranceAction(
         diff: {
           name: parsed.data.name,
           similarTo: parsed.data.similarTo,
+          noteTags: parsed.data.noteTags,
+          audienceCategories: parsed.data.audienceCategories,
+          price: parsed.data.price,
         },
         ip,
       }),

@@ -17,64 +17,10 @@
   font-weight: 400;
 }
 
-.fragranceList {
-  display: grid;
-}
-
-.fragrance {
-  display: grid;
-  grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.2fr);
-  gap: var(--space-2xl);
-  align-items: start;
-  padding: var(--space-xl) 0;
-  border-top: 1px solid var(--border);
-}
-
-.fragranceHeading {
-  display: grid;
-  gap: var(--space-xs);
-}
-
-.fragranceName {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: 400;
-}
-
-.similarTo {
-  margin: 0;
-  color: var(--ink-muted);
-  font-size: var(--text-sm);
-}
-
-.similarTo span {
-  color: var(--ink-soft);
-}
-
-.notes {
-  margin: 0;
-  color: var(--ink-soft);
-  font-size: var(--text-base);
-  line-height: 1.7;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.emptyState {
-  padding: var(--space-2xl) 0;
-  border-top: 1px solid var(--border);
-  color: var(--ink-soft);
-}
-
 @media (max-width: 640px) {
   .catalogHeader {
     align-items: start;
     flex-direction: column;
   }
 
-  .fragrance {
-    grid-template-columns: 1fr;
-    gap: var(--space-md);
-  }
 }

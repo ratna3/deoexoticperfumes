@@ -42,8 +42,12 @@ npm run db:migrate
 ```
 
 The AromaPick fragrance catalog uses the `aromapick_fragrances` table. Admins can add
-fragrance names, optional similar-to names, and notes at `/admin/fragrances`; entries
-appear on the public `/aromapick` page. Run the migration before using the new page.
+fragrance names, optional similar-to names, audience categories, rupee prices, searchable
+note topics, and an optional description at `/admin/fragrances`; entries appear on the
+public `/aromapick` page. Customers can combine matching notes, then choose Normal Attar
+Packing (₹100) or Box it Up for exactly 2, 5, or 10 fragrances (₹999, ₹2,000, or ₹5,000
+packaging fee, added to the selected fragrance prices). Run the migration before using
+these fields.
 
 Optionally import the existing static storefront products into Neon (idempotent):
 

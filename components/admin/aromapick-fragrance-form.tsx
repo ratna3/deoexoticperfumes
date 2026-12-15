@@ -2,7 +2,9 @@
 
 import { useActionState } from 'react';
 import { saveAromaPickFragranceAction } from '@/app/admin/actions';
+import { AROMAPICK_AUDIENCES } from '@/src/lib/aromapick-constants';
 import type { ActionResult } from '@/app/admin/actions';
+import { AromaPickNoteTagsInput } from '@/components/admin/aromapick-note-tags-input';
 import styles from '@/app/admin/admin.module.css';
 
 const initialState: ActionResult<{ id: string; name: string }> = {
@@ -24,7 +26,7 @@ export function AromaPickFragranceForm() {
     <form action={formAction} className={styles.card}>
       <h2 className={styles.sectionTitle}>Add a fragrance</h2>
       <p className={styles.formDescription}>
-        Add a public AromaPick profile. Images are not needed.
+        Set its audience, price, and searchable notes. Images are not needed.
       </p>
 
       <div className={styles.formGrid}>
@@ -72,16 +74,61 @@ export function AromaPickFragranceForm() {
         </div>
 
         <div className={styles.fieldGroup} style={{ gridColumn: '1 / -1' }}>
+          <label className={styles.fieldLabel} htmlFor="aromapick-price">
+            Price (INR)
+          </label>
+          <input
+            className={styles.input}
+            id="aromapick-price"
+            name="price"
+            type="number"
+            min="1"
+            max="1000000"
+            step="1"
+            required
+            aria-invalid={Boolean(fieldErrors?.price)}
+            aria-describedby={fieldErrors?.price ? 'aromapick-price-error' : undefined}
+          />
+          {fieldErrors?.price && (
+            <span className={styles.fieldError} id="aromapick-price-error">
+              {fieldErrors.price}
+            </span>
+          )}
+        </div>
+
+        <fieldset className={styles.audienceFieldset}>
+          <legend className={styles.fieldLabel}>Suitable for</legend>
+          <p className={styles.formHint}>Choose one or more audiences for this fragrance.</p>
+          <div className={styles.audienceOptions}>
+            {AROMAPICK_AUDIENCES.map((audience) => (
+              <label className={styles.audienceOption} key={audience.value}>
+                <input
+                  type="checkbox"
+                  name="audienceCategories"
+                  value={audience.value}
+                  defaultChecked={audience.value === 'unisex'}
+                />
+                <span>{audience.label}</span>
+              </label>
+            ))}
+          </div>
+          {fieldErrors?.audienceCategories && (
+            <span className={styles.fieldError}>{fieldErrors.audienceCategories}</span>
+          )}
+        </fieldset>
+
+        <AromaPickNoteTagsInput error={fieldErrors?.noteTags} />
+
+        <div className={styles.fieldGroup} style={{ gridColumn: '1 / -1' }}>
           <label className={styles.fieldLabel} htmlFor="aromapick-notes">
-            Fragrance notes
+            Additional fragrance description <span>(optional)</span>
           </label>
           <textarea
             className={`${styles.input} ${styles.fragranceNotesInput}`}
             id="aromapick-notes"
             name="notes"
-            rows={5}
+            rows={3}
             maxLength={2000}
-            required
             aria-invalid={Boolean(fieldErrors?.notes)}
             aria-describedby={fieldErrors?.notes ? 'aromapick-notes-error' : undefined}
           />

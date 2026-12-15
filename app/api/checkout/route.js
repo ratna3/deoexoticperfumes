@@ -4,6 +4,8 @@ import { getDbProducts, createDbOrder } from '../../lib/db';
 import { PAYMENT_METHODS } from '../../data/payment-methods';
 import { PACKAGING_TIERS } from '../../../lib/data/scents';
 import { logServerError } from '../../../src/lib/server-errors';
+import { getAromaPickFragrances } from '@/src/lib/aromapick';
+import { validateAromaPickBundle } from '@/src/lib/aromapick-order';
 
 const MAX_ORDER_ITEMS = 50;
 const MAX_ITEM_QUANTITY = 100;
@@ -74,6 +76,7 @@ export async function POST(request) {
     const catalog = await getDbProducts();
     const productsById = new Map(catalog.map((product) => [String(product.id), product]));
     const normalizedItems = [];
+    let aromaPickCatalog;
 
     for (const item of items) {
       if (
@@ -88,6 +91,19 @@ export async function POST(request) {
           { success: false, message: 'One or more order items are invalid' },
           { status: 400 }
         );
+      }
+
+      if (item.isAromaPickBundle === true) {
+        aromaPickCatalog ??= await getAromaPickFragrances();
+        const bundle = validateAromaPickBundle(item, aromaPickCatalog);
+        if (!bundle.success) {
+          return NextResponse.json(
+            { success: false, message: bundle.message },
+            { status: 400 }
+          );
+        }
+        normalizedItems.push(bundle.item);
+        continue;
       }
 
       if (item.isCustomBundle === true) {

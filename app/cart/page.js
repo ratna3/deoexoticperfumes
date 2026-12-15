@@ -107,19 +107,23 @@ export default function CartPage() {
             <div className={styles.itemsList}>
               {items.map((item) => (
                 <div key={item.id} className={styles.cartItem}>
-                  <div className={styles.itemImage}>
-                    <Image
-                      src={item.image || '/images/Royal-bottle.png'}
-                      alt={`${item.name} — Handcrafted Flacon Selection`}
-                      fill
-                      sizes="90px"
-                      style={{ objectFit: 'cover' }}
-                    />
-                  </div>
+                  {item.isAromaPickBundle ? (
+                    <div className={styles.itemImage} aria-hidden="true" />
+                  ) : (
+                    <div className={styles.itemImage}>
+                      <Image
+                        src={item.image || '/images/Royal-bottle.png'}
+                        alt={`${item.name} — Handcrafted Flacon Selection`}
+                        fill
+                        sizes="90px"
+                        style={{ objectFit: 'cover' }}
+                      />
+                    </div>
+                  )}
 
                   <div className={styles.itemInfo}>
                     <h3 className={styles.itemName}>
-                      {item.isCustomBundle ? (
+                      {item.isCustomBundle || item.isAromaPickBundle ? (
                         <span>{item.name}</span>
                       ) : (
                         <Link href={`/product/${item.productId || item.id}`}>{item.name}</Link>
@@ -136,6 +140,11 @@ export default function CartPage() {
                         Curated: {(item.curatedProducts || item.curatedAttars).join(', ')}
                       </span>
                     )}
+                    {item.aromaPickNoteTags && (
+                      <span style={{ display: 'block', fontSize: '0.75rem', color: 'var(--ink-muted)', marginTop: '2px' }}>
+                        Notes: {item.aromaPickNoteTags.join(', ')}
+                      </span>
+                    )}
                     {item.selectedSize && <span className={styles.itemSize}>Volume: {item.selectedSize}</span>}
                     <button
                       type="button"
@@ -150,25 +159,29 @@ export default function CartPage() {
                   <div className={styles.itemPrice}>{formatPrice(item.price)}</div>
 
                   <div className={styles.itemQuantity}>
-                    <div className={styles.qtyControls}>
-                      <button
-                        type="button"
-                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                        className={styles.qtyBtn}
-                        aria-label="Decrease quantity"
-                      >
-                        -
-                      </button>
-                      <span className={styles.qtyCount}>{item.quantity}</span>
-                      <button
-                        type="button"
-                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                        className={styles.qtyBtn}
-                        aria-label="Increase quantity"
-                      >
-                        +
-                      </button>
-                    </div>
+                    {item.isAromaPickBundle ? (
+                      <span className={styles.qtyCount}>1 set</span>
+                    ) : (
+                      <div className={styles.qtyControls}>
+                        <button
+                          type="button"
+                          onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                          className={styles.qtyBtn}
+                          aria-label="Decrease quantity"
+                        >
+                          -
+                        </button>
+                        <span className={styles.qtyCount}>{item.quantity}</span>
+                        <button
+                          type="button"
+                          onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                          className={styles.qtyBtn}
+                          aria-label="Increase quantity"
+                        >
+                          +
+                        </button>
+                      </div>
+                    )}
                   </div>
 
                   <div className={styles.itemSubtotal}>

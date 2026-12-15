@@ -96,7 +96,12 @@ export default function CheckoutPage() {
             quantity: i.quantity,
             isCustomBundle: i.isCustomBundle,
             curatedProductIds: i.curatedProductIds,
-            packagingTierId: i.packagingTierId
+            packagingTierId: i.packagingTierId,
+            isAromaPickBundle: i.isAromaPickBundle,
+            aromaPickFragranceIds: i.aromaPickFragranceIds,
+            aromaPickAudience: i.aromaPickAudience,
+            aromaPickNoteTags: i.aromaPickNoteTags,
+            aromaPickPackaging: i.aromaPickPackaging
           })),
           totalAmount: totalPrice
         })

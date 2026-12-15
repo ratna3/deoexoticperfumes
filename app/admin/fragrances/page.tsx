@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { AromaPickFragranceForm } from '@/components/admin/aromapick-fragrance-form';
 import { getVerifiedAdminSession } from '@/src/lib/admin-auth';
 import { getAdminAromaPickFragrances } from '@/src/lib/admin-queries';
+import { AROMAPICK_AUDIENCES } from '@/src/lib/aromapick-constants';
 import { logServerError } from '@/src/lib/server-errors';
 import styles from '../admin.module.css';
 
@@ -55,6 +56,8 @@ export default async function AdminAromaPickFragrancesPage() {
                 <tr>
                   <th scope="col">Fragrance name</th>
                   <th scope="col">Smells similar to</th>
+                  <th scope="col">For</th>
+                  <th scope="col">Price</th>
                   <th scope="col">Fragrance notes</th>
                 </tr>
               </thead>
@@ -63,7 +66,28 @@ export default async function AdminAromaPickFragrancesPage() {
                   <tr key={fragrance.id}>
                     <td>{fragrance.name}</td>
                     <td>{fragrance.similarTo || '—'}</td>
-                    <td className={styles.aromaNotesCell}>{fragrance.notes}</td>
+                    <td>
+                      {fragrance.audienceCategories
+                        .map(
+                          (category) =>
+                            AROMAPICK_AUDIENCES.find((option) => option.value === category)?.label ??
+                            category
+                        )
+                        .join(', ')}
+                    </td>
+                    <td>₹{Number(fragrance.price).toLocaleString('en-IN')}</td>
+                    <td>
+                      <div className={styles.aromaTagList}>
+                        {fragrance.noteTags.map((tag) => (
+                          <span className={styles.aromaTag} key={tag}>
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                      {fragrance.notes && (
+                        <p className={styles.aromaNotesCell}>{fragrance.notes}</p>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>

@@ -180,6 +180,9 @@ export async function getAdminAromaPickFragrances() {
       name: aromaFragrances.name,
       similarTo: aromaFragrances.similarTo,
       notes: aromaFragrances.notes,
+      noteTags: aromaFragrances.noteTags,
+      audienceCategories: aromaFragrances.audienceCategories,
+      price: aromaFragrances.price,
       createdAt: aromaFragrances.createdAt,
     })
     .from(aromaFragrances)

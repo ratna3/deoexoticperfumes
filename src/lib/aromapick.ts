@@ -12,6 +12,9 @@ export async function getAromaPickFragrances() {
         name: aromaFragrances.name,
         similarTo: aromaFragrances.similarTo,
         notes: aromaFragrances.notes,
+        noteTags: aromaFragrances.noteTags,
+        audienceCategories: aromaFragrances.audienceCategories,
+        price: aromaFragrances.price,
       })
       .from(aromaFragrances)
       .orderBy(asc(aromaFragrances.name));

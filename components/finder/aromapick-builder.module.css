@@ -1,0 +1,245 @@
+.builder {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+.step {
+  padding: var(--space-xl);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--ground-raised);
+}
+
+.stepTitle {
+  margin: 0 0 var(--space-md);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 400;
+}
+
+.audienceLabel {
+  display: block;
+  margin-bottom: var(--space-xs);
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.audienceSelect {
+  width: min(100%, 420px);
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--ground-field);
+  color: var(--ink);
+  font: inherit;
+}
+
+.audienceSelect:focus-visible,
+.noteOption:focus-visible,
+.orderSummary button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.helperText {
+  margin: 0 0 var(--space-md);
+  color: var(--ink-muted);
+}
+
+.noteOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.noteOption {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--ground-field);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+}
+
+.noteOption:hover {
+  border-color: var(--accent);
+}
+
+.noteOptionSelected {
+  border-color: var(--accent);
+  background: rgba(196, 132, 29, 0.18);
+  color: var(--ink);
+}
+
+.fragranceHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.selectionCount {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.fragranceList {
+  display: grid;
+}
+
+.fragranceOption {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-md);
+  padding: var(--space-lg) 0;
+  border-top: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.fragranceOption input {
+  width: 18px;
+  height: 18px;
+  margin-top: 4px;
+  accent-color: var(--accent);
+}
+
+.fragranceInfo {
+  display: grid;
+  gap: 5px;
+}
+
+.fragranceName {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+}
+
+.fragranceSimilar,
+.fragranceDescription {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.fragranceNotes {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.fragrancePrice {
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.packagingOptions {
+  display: grid;
+  gap: 10px;
+}
+
+.packagingOption {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.packagingOption:has(input:checked) {
+  border-color: var(--accent);
+}
+
+.packagingOption input {
+  accent-color: var(--accent);
+}
+
+.packagingOption > span {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.packagingOption > span > span {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  text-align: right;
+}
+
+.orderSummary {
+  position: sticky;
+  bottom: 12px;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--ground-raised);
+}
+
+.summaryLines {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px var(--space-lg);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.summaryLines strong {
+  color: var(--ink);
+  font-size: var(--text-base);
+}
+
+.validationMessage {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #ff9aa2;
+  font-size: var(--text-sm);
+}
+
+.emptyState {
+  padding: var(--space-xl) 0;
+  border-top: 1px solid var(--border);
+  color: var(--ink-soft);
+}
+
+@media (max-width: 640px) {
+  .step {
+    padding: var(--space-lg);
+  }
+
+  .fragranceOption {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .fragrancePrice {
+    grid-column: 2;
+  }
+
+  .orderSummary {
+    grid-template-columns: 1fr;
+  }
+
+  .orderSummary button {
+    width: 100%;
+  }
+
+  .packagingOption > span {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .packagingOption > span > span {
+    text-align: left;
+  }
+}

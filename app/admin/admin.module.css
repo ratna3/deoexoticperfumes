@@ -78,6 +78,82 @@
   font-size: var(--text-sm);
 }
 
+.formHint {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
+}
+
+.audienceFieldset {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.audienceOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+
+.audienceOption {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.noteTagInputRow {
+  display: flex;
+  gap: 8px;
+}
+
+.noteTagInputRow .input {
+  min-width: 0;
+  flex: 1;
+}
+
+.noteTagList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.noteTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px 5px 11px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--ground-field);
+  color: var(--ink);
+  font-size: var(--text-sm);
+}
+
+.noteTag button {
+  display: inline-grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.noteTag button:hover {
+  background: var(--ground-raised);
+  color: var(--ink);
+}
+
 .formError,
 .formSuccess {
   margin: 16px 0;
@@ -99,9 +175,24 @@
 }
 
 .aromaNotesCell {
+  margin: 8px 0 0;
   max-width: 520px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.aromaTagList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.aromaTag {
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
 }
 
 .card {
@@ -488,5 +579,9 @@
 @media (max-width: 768px) {
   .formGrid {
     grid-template-columns: 1fr;
+  }
+
+  .noteTagInputRow {
+    align-items: stretch;
   }
 }

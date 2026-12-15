@@ -1,0 +1,5 @@
+ALTER TABLE "aromapick_fragrances" ADD COLUMN "note_tags" text[] DEFAULT ARRAY[]::text[] NOT NULL;--> statement-breakpoint
+ALTER TABLE "aromapick_fragrances" ADD COLUMN "audience_categories" text[] DEFAULT ARRAY['unisex']::text[] NOT NULL;--> statement-breakpoint
+ALTER TABLE "aromapick_fragrances" ADD COLUMN "price" numeric(12, 2) DEFAULT '0' NOT NULL;--> statement-breakpoint
+ALTER TABLE "aromapick_fragrances" ADD CONSTRAINT "aromapick_fragrances_price_non_neg" CHECK ("aromapick_fragrances"."price" >= 0);--> statement-breakpoint
+ALTER TABLE "aromapick_fragrances" ADD CONSTRAINT "aromapick_fragrances_audience_valid" CHECK (cardinality("aromapick_fragrances"."audience_categories") > 0 AND "aromapick_fragrances"."audience_categories" <@ ARRAY['for-him', 'for-her', 'unisex', 'gourmand']::text[]);

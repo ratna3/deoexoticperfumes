@@ -57,10 +57,23 @@ export const aromaFragrances = pgTable(
     name: text('name').notNull(),
     similarTo: text('similar_to'),
     notes: text('notes').notNull(),
+    noteTags: text('note_tags').array().notNull().default(sql`ARRAY[]::text[]`),
+    audienceCategories: text('audience_categories')
+      .array()
+      .notNull()
+      .default(sql`ARRAY['unisex']::text[]`),
+    price: numeric('price', { precision: 12, scale: 2 }).notNull().default('0'),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   },
-  (table) => [index('aromapick_fragrances_name_idx').on(table.name)]
+  (table) => [
+    index('aromapick_fragrances_name_idx').on(table.name),
+    check('aromapick_fragrances_price_non_neg', sql`${table.price} >= 0`),
+    check(
+      'aromapick_fragrances_audience_valid',
+      sql`cardinality(${table.audienceCategories}) > 0 AND ${table.audienceCategories} <@ ARRAY['for-him', 'for-her', 'unisex', 'gourmand']::text[]`
+    ),
+  ]
 );
 
 export const productImages = pgTable(

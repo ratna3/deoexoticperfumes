@@ -49,6 +49,9 @@ describe('admin AromaPick fragrance actions', () => {
         name: '  Amber No. 4  ',
         similarTo: '',
         notes: '  Warm amber, rose, and sandalwood.  ',
+        noteTags: ['Amber', 'Rose'],
+        audienceCategories: ['unisex'],
+        price: '500',
       })
     ).toMatchObject({
       success: true,
@@ -56,6 +59,9 @@ describe('admin AromaPick fragrance actions', () => {
         name: 'Amber No. 4',
         similarTo: null,
         notes: 'Warm amber, rose, and sandalwood.',
+        noteTags: ['amber', 'rose'],
+        audienceCategories: ['unisex'],
+        price: 500,
       },
     });
 
@@ -64,6 +70,9 @@ describe('admin AromaPick fragrance actions', () => {
         name: ' ',
         similarTo: '',
         notes: '',
+        noteTags: [],
+        audienceCategories: [],
+        price: '0',
       }).success
     ).toBe(false);
   });
@@ -85,6 +94,9 @@ describe('admin AromaPick fragrance actions', () => {
         name: 'Amber No. 4',
         similarTo: '',
         notes: 'Warm amber, rose, and sandalwood.',
+        noteTags: 'amber',
+        audienceCategories: 'unisex',
+        price: '500',
       })
     );
 
@@ -98,10 +110,14 @@ describe('admin AromaPick fragrance actions', () => {
           name: 'Amber No. 4',
           similarTo: null,
           notes: 'Warm amber, rose, and sandalwood.',
+          noteTags: ['amber'],
+          audienceCategories: ['unisex'],
+          price: '500',
         }),
         expect.objectContaining({
           action: 'create',
           entity: 'aromapick_fragrance',
+          diff: expect.objectContaining({ price: 500, noteTags: ['amber'] }),
         }),
       ])
     );
@@ -121,6 +137,9 @@ describe('admin AromaPick fragrance actions', () => {
         name: 'Amber No. 4',
         similarTo: '',
         notes: 'Warm amber.',
+        noteTags: 'amber',
+        audienceCategories: 'unisex',
+        price: '500',
       })
     );
 

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { DiffusionText } from '@/components/ui/diffusion-text';
 import { ScrollEncryptedText } from '@/components/ui/scroll-encrypted-text';
+import { AromaPickBuilder } from '@/components/finder/aromapick-builder';
 import { getAromaPickFragrances } from '@/src/lib/aromapick';
 import styles from './aromapick.module.css';
 import aboutStyles from '../about/about.module.css';
@@ -58,33 +59,12 @@ export default async function AromaPickPage() {
       <section className={`${styles.catalogSection} section`}>
         <div className="container">
           <div className={styles.catalogHeader}>
-            <h2 className={styles.catalogTitle}>Fragrance Profiles</h2>
+            <h2 className={styles.catalogTitle}>Build Your Fragrance Set</h2>
             <Link href="/shop" className="btn btn-ghost">
               Explore the Shop
             </Link>
           </div>
-
-          {fragrances.length === 0 ? (
-            <p className={styles.emptyState}>
-              Fragrance profiles are being prepared. Please check back soon.
-            </p>
-          ) : (
-            <div className={styles.fragranceList}>
-              {fragrances.map((fragrance) => (
-                <article className={styles.fragrance} key={fragrance.id}>
-                  <div className={styles.fragranceHeading}>
-                    <h3 className={styles.fragranceName}>{fragrance.name}</h3>
-                    {fragrance.similarTo && (
-                      <p className={styles.similarTo}>
-                        Smells similar to <span>{fragrance.similarTo}</span>
-                      </p>
-                    )}
-                  </div>
-                  <p className={styles.notes}>{fragrance.notes}</p>
-                </article>
-              ))}
-            </div>
-          )}
+          <AromaPickBuilder fragrances={fragrances} />
         </div>
       </section>
     </div>
