@@ -313,6 +313,9 @@ export default function ProductDetailClient({
                             ? options.map((fragrance) => (
                                 <option key={fragrance.id} value={fragrance.id}>
                                   {fragrance.name}
+                                  {fragrance.similarTo
+                                    ? ` — Smells similar to ${fragrance.similarTo}`
+                                    : ''}
                                 </option>
                               ))
                             : options.map((fragrance) => (
