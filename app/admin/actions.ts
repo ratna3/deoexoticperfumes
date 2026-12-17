@@ -150,6 +150,7 @@ export async function saveProductAction(
               category: input.category,
               badge: input.badge,
               featured: input.featured,
+              showCompositionPyramid: input.showCompositionPyramid,
               fragranceSlots: input.fragranceSlots,
               updatedAt: new Date(),
             })
@@ -176,6 +177,7 @@ export async function saveProductAction(
             category: input.category,
             badge: input.badge,
             featured: input.featured,
+            showCompositionPyramid: input.showCompositionPyramid,
             fragranceSlots: input.fragranceSlots,
           }),
     ];
@@ -227,6 +229,7 @@ export async function saveProductAction(
           title: input.title,
           status: input.status,
           basePrice: input.basePrice,
+          showCompositionPyramid: input.showCompositionPyramid,
           imageCount: input.images.length,
           variantCount: input.variants.length,
           fragranceSlotCount: input.fragranceSlots.length,
@@ -368,6 +371,7 @@ export async function duplicateProductAction(
         category: source.category,
         badge: source.badge,
         featured: false,
+        showCompositionPyramid: source.showCompositionPyramid,
         fragranceSlots: source.fragranceSlots,
       }),
     ];

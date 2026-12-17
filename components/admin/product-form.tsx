@@ -40,6 +40,7 @@ interface InitialProductData {
   category: (typeof PRODUCT_CATEGORIES)[number];
   badge: string | null;
   featured: boolean;
+  showCompositionPyramid: boolean;
   fragranceSlots: ProductFragranceSlot[];
   images: ProductImageInput[];
   variants: ProductVariantInput[];
@@ -81,6 +82,9 @@ export function ProductForm({ initialData }: { initialData?: InitialProductData 
   );
   const [badge, setBadge] = useState(initialData?.badge ?? '');
   const [featured, setFeatured] = useState(initialData?.featured ?? false);
+  const [showCompositionPyramid, setShowCompositionPyramid] = useState(
+    initialData?.showCompositionPyramid ?? false
+  );
   const [fragranceSlots, setFragranceSlots] = useState<FragranceSlotDraft[]>(
     initialData
       ? initialData.fragranceSlots.map((slot) => ({
@@ -156,6 +160,7 @@ export function ProductForm({ initialData }: { initialData?: InitialProductData 
       category,
       badge: badge.trim() || null,
       featured,
+      showCompositionPyramid,
       fragranceSlots: fragranceSlots.map((slot) => ({
         source: slot.source,
         manualOptions:
@@ -521,32 +526,51 @@ export function ProductForm({ initialData }: { initialData?: InitialProductData 
         <h2 style={{ fontSize: '1.1rem', marginTop: 0, marginBottom: 8 }}>
           Olfactory Composition Pyramid
         </h2>
-        <p style={{ marginTop: 0, marginBottom: 16, color: 'var(--ink-muted)' }}>
-          Separate note names with commas. These values appear in the expandable product-page pyramid.
-        </p>
-        <div className={styles.formGrid}>
-          {[
-            { id: 'notes-top', label: 'Head notes (top)', value: notesTop, setValue: setNotesTop, error: errors.notesTop },
-            { id: 'notes-heart', label: 'Heart notes (core)', value: notesHeart, setValue: setNotesHeart, error: errors.notesHeart },
-            { id: 'notes-base', label: 'Base notes (grounding)', value: notesBase, setValue: setNotesBase, error: errors.notesBase },
-          ].map((field) => (
-            <div className={styles.fieldGroup} key={field.id}>
-              <label className={styles.fieldLabel} htmlFor={field.id}>{field.label}</label>
-              <textarea
-                id={field.id}
-                className={styles.input}
-                rows={3}
-                maxLength={300}
-                value={field.value}
-                onChange={(event) => {
-                  field.setValue(event.target.value);
-                  setDirty(true);
-                }}
-              />
-              {field.error && <span className={styles.fieldError}>{field.error}</span>}
+        <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', marginBottom: 16 }}>
+          <input
+            type="checkbox"
+            checked={showCompositionPyramid}
+            onChange={(event) => {
+              setShowCompositionPyramid(event.target.checked);
+              setDirty(true);
+            }}
+          />
+          <span>Show the composition pyramid on the product page</span>
+        </label>
+        {showCompositionPyramid ? (
+          <>
+            <p style={{ marginTop: 0, marginBottom: 16, color: 'var(--ink-muted)' }}>
+              Separate note names with commas. These values appear in the expandable product-page pyramid.
+            </p>
+            <div className={styles.formGrid}>
+              {[
+                { id: 'notes-top', label: 'Head notes (top)', value: notesTop, setValue: setNotesTop, error: errors.notesTop },
+                { id: 'notes-heart', label: 'Heart notes (core)', value: notesHeart, setValue: setNotesHeart, error: errors.notesHeart },
+                { id: 'notes-base', label: 'Base notes (grounding)', value: notesBase, setValue: setNotesBase, error: errors.notesBase },
+              ].map((field) => (
+                <div className={styles.fieldGroup} key={field.id}>
+                  <label className={styles.fieldLabel} htmlFor={field.id}>{field.label}</label>
+                  <textarea
+                    id={field.id}
+                    className={styles.input}
+                    rows={3}
+                    maxLength={300}
+                    value={field.value}
+                    onChange={(event) => {
+                      field.setValue(event.target.value);
+                      setDirty(true);
+                    }}
+                  />
+                  {field.error && <span className={styles.fieldError}>{field.error}</span>}
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          </>
+        ) : (
+          <p className={styles.formHint}>
+            The composition pyramid is hidden from customers for this product.
+          </p>
+        )}
       </div>
 
       <div className={styles.card}>

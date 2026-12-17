@@ -1,0 +1,1 @@
+ALTER TABLE "products" ADD COLUMN "show_composition_pyramid" boolean DEFAULT true NOT NULL;

@@ -46,7 +46,9 @@ function mapDbProductToStorefront(product, images, variants) {
     heart: product.notesHeart,
     base: product.notesBase,
   };
-  const hasNotes = Object.values(notes).some((value) => value.trim().length > 0);
+  const hasNotes =
+    product.showCompositionPyramid &&
+    Object.values(notes).some((value) => value.trim().length > 0);
 
   return {
     id: product.slug,

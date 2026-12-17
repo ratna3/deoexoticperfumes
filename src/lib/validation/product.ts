@@ -201,6 +201,7 @@ export const productUpsertSchema = z
       .optional()
       .transform((v) => (v ? v : null)),
     featured: z.boolean().default(false),
+    showCompositionPyramid: z.boolean().default(false),
     fragranceSlots: z
       .array(productFragranceSlotSchema)
       .max(20, 'A product can have up to 20 selectable bottles.')

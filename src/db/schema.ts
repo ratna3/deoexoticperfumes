@@ -42,6 +42,7 @@ export const products = pgTable(
     category: text('category').notNull().default('Attar'),
     badge: text('badge'),
     featured: boolean('featured').notNull().default(false),
+    showCompositionPyramid: boolean('show_composition_pyramid').notNull().default(true),
     fragranceSlots: jsonb('fragrance_slots')
       .$type<ProductFragranceSlot[]>()
       .notNull()

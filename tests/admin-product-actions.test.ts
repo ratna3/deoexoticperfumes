@@ -22,7 +22,7 @@ vi.mock('@/src/lib/rate-limit', () => ({
 
 import { archiveProductAction, saveProductAction } from '@/app/admin/actions';
 import { UnauthorizedAdminError } from '@/src/lib/admin-auth';
-import { bulkProductActionSchema } from '@/src/lib/validation/product';
+import { bulkProductActionSchema, productUpsertSchema } from '@/src/lib/validation/product';
 
 const productId = 'c70e3207-fb53-4af4-9ed1-f2de9f2bac57';
 
@@ -32,6 +32,20 @@ describe('admin product actions', () => {
     mocks.requireAdminSession.mockResolvedValue({ email: 'admin@example.com', name: 'Admin' });
     mocks.checkRateLimit.mockResolvedValue({ allowed: true });
     mocks.headers.mockResolvedValue(new Headers());
+  });
+
+  it('defaults the optional composition pyramid to hidden for new products', () => {
+    const result = productUpsertSchema.safeParse({
+      title: 'Test Fragrance',
+      slug: 'test-fragrance',
+      basePrice: '1599.00',
+      category: 'Attar',
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.showCompositionPyramid).toBe(false);
+    }
   });
 
   it('archives products without deleting their record or related data', async () => {
@@ -107,6 +121,7 @@ describe('admin product actions', () => {
       category: 'Attar',
       badge: null,
       featured: false,
+      showCompositionPyramid: true,
       images: [],
       variants: [
         {
@@ -135,6 +150,7 @@ describe('admin product actions', () => {
           notesTop: 'Bergamot',
           notesHeart: 'Rose',
           notesBase: 'Sandalwood',
+          showCompositionPyramid: true,
           applicationText: 'Apply to pulse points.',
           careText: 'Store away from direct light.',
         }),
