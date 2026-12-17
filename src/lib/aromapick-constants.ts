@@ -6,8 +6,8 @@ export const AROMAPICK_AUDIENCE_VALUES = [
 ] as const;
 
 export const AROMAPICK_AUDIENCES = [
-  { value: AROMAPICK_AUDIENCE_VALUES[0], label: 'For him' },
-  { value: AROMAPICK_AUDIENCE_VALUES[1], label: 'For her' },
+  { value: AROMAPICK_AUDIENCE_VALUES[0], label: 'For Him' },
+  { value: AROMAPICK_AUDIENCE_VALUES[1], label: 'For Her' },
   { value: AROMAPICK_AUDIENCE_VALUES[2], label: 'Unisex' },
   { value: AROMAPICK_AUDIENCE_VALUES[3], label: 'Gourmand' },
 ] as const;

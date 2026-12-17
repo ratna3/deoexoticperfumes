@@ -12,6 +12,7 @@ import {
   type ProductImageInput,
   type ProductVariantInput,
 } from '@/src/lib/validation/product';
+import type { ProductFragranceSlot } from '@/src/db/schema';
 import { RichTextEditor } from './rich-text-editor';
 import { ImageUploader } from './image-uploader';
 import { VariantsManager } from './variants-manager';
@@ -39,8 +40,14 @@ interface InitialProductData {
   category: (typeof PRODUCT_CATEGORIES)[number];
   badge: string | null;
   featured: boolean;
+  fragranceSlots: ProductFragranceSlot[];
   images: ProductImageInput[];
   variants: ProductVariantInput[];
+}
+
+interface FragranceSlotDraft {
+  source: ProductFragranceSlot['source'];
+  manualOptionsText: string;
 }
 
 export function ProductForm({ initialData }: { initialData?: InitialProductData }) {
@@ -74,6 +81,14 @@ export function ProductForm({ initialData }: { initialData?: InitialProductData 
   );
   const [badge, setBadge] = useState(initialData?.badge ?? '');
   const [featured, setFeatured] = useState(initialData?.featured ?? false);
+  const [fragranceSlots, setFragranceSlots] = useState<FragranceSlotDraft[]>(
+    initialData
+      ? initialData.fragranceSlots.map((slot) => ({
+          source: slot.source,
+          manualOptionsText: slot.manualOptions.join('\n'),
+        }))
+      : [{ source: 'aromapick', manualOptionsText: '' }]
+  );
   const [images, setImages] = useState<ProductImageInput[]>(initialData?.images ?? []);
   const [variants, setVariants] = useState<ProductVariantInput[]>(
     initialData?.variants ?? [
@@ -108,6 +123,13 @@ export function ProductForm({ initialData }: { initialData?: InitialProductData 
     setTimeout(() => setToast(''), 3500);
   };
 
+  const updateFragranceSlot = (index: number, patch: Partial<FragranceSlotDraft>) => {
+    setFragranceSlots((current) =>
+      current.map((slot, slotIndex) => (slotIndex === index ? { ...slot, ...patch } : slot))
+    );
+    setDirty(true);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrors({});
@@ -134,6 +156,13 @@ export function ProductForm({ initialData }: { initialData?: InitialProductData 
       category,
       badge: badge.trim() || null,
       featured,
+      fragranceSlots: fragranceSlots.map((slot) => ({
+        source: slot.source,
+        manualOptions:
+          slot.source === 'manual'
+            ? slot.manualOptionsText.split(/\r?\n/).map((option) => option.trim()).filter(Boolean)
+            : [],
+      })),
       images: images.map((img, idx) => ({ ...img, position: idx })),
       variants: variants.map((v, idx) => ({ ...v, position: idx })),
     };
@@ -194,6 +223,94 @@ export function ProductForm({ initialData }: { initialData?: InitialProductData 
           </button>
         </div>
       </div>
+
+      <section className={styles.card} aria-labelledby="product-fragrance-slots-title">
+        <h2 className={styles.sectionTitle} id="product-fragrance-slots-title">
+          Fragrance selection
+        </h2>
+        <p className={styles.formDescription}>
+          Each bottle gets its own choice. Customers select an audience first, then choose a fragrance for every bottle.
+        </p>
+        {fragranceSlots.length === 0 ? (
+          <p className={styles.formHint}>No customer fragrance choices are configured for this product.</p>
+        ) : (
+          <div className={styles.fragranceSlotList}>
+            {fragranceSlots.map((slot, index) => (
+              <div className={styles.fragranceSlot} key={index}>
+                <div className={styles.fragranceSlotHeader}>
+                  <h3 className={styles.fragranceSlotTitle}>Attar {index + 1}</h3>
+                  <button
+                    type="button"
+                    className={`${styles.smallBtn} ${styles.dangerBtn}`}
+                    onClick={() => {
+                      setFragranceSlots((current) => current.filter((_, slotIndex) => slotIndex !== index));
+                      setDirty(true);
+                    }}
+                    aria-label={`Remove Attar ${index + 1}`}
+                  >
+                    Remove bottle
+                  </button>
+                </div>
+                <div className={styles.fieldGroup}>
+                  <label className={styles.fieldLabel} htmlFor={`fragrance-source-${index}`}>
+                    Fragrance source
+                  </label>
+                  <select
+                    id={`fragrance-source-${index}`}
+                    className={styles.select}
+                    value={slot.source}
+                    onChange={(event) =>
+                      updateFragranceSlot(index, {
+                        source: event.target.value as ProductFragranceSlot['source'],
+                      })
+                    }
+                  >
+                    <option value="aromapick">AromaPick catalogue</option>
+                    <option value="manual">Enter fragrances manually</option>
+                  </select>
+                </div>
+                {slot.source === 'aromapick' ? (
+                  <p className={styles.formHint}>
+                    Customers will see AromaPick fragrances that match the audience they select.
+                  </p>
+                ) : (
+                  <div className={styles.fieldGroup}>
+                    <label className={styles.fieldLabel} htmlFor={`manual-fragrances-${index}`}>
+                      Fragrance choices (one per line)
+                    </label>
+                    <textarea
+                      id={`manual-fragrances-${index}`}
+                      className={styles.input}
+                      rows={3}
+                      maxLength={2600}
+                      value={slot.manualOptionsText}
+                      aria-invalid={Boolean(errors.fragranceSlots)}
+                      onChange={(event) =>
+                        updateFragranceSlot(index, { manualOptionsText: event.target.value })
+                      }
+                    />
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+        {errors.fragranceSlots && <p className={styles.fieldError}>{errors.fragranceSlots}</p>}
+        <button
+          type="button"
+          className={styles.smallBtn}
+          disabled={fragranceSlots.length >= 20}
+          onClick={() => {
+            setFragranceSlots((current) => [
+              ...current,
+              { source: 'aromapick', manualOptionsText: '' },
+            ]);
+            setDirty(true);
+          }}
+        >
+          Add attar bottle
+        </button>
+      </section>
 
       <div className={styles.card}>
         <h2 style={{ fontSize: '1.1rem', marginTop: 0, marginBottom: 16 }}>Core Details</h2>

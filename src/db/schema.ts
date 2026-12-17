@@ -13,6 +13,11 @@ import {
   check,
 } from 'drizzle-orm/pg-core';
 
+export type ProductFragranceSlot = {
+  source: 'aromapick' | 'manual';
+  manualOptions: string[];
+};
+
 export const products = pgTable(
   'products',
   {
@@ -37,6 +42,10 @@ export const products = pgTable(
     category: text('category').notNull().default('Attar'),
     badge: text('badge'),
     featured: boolean('featured').notNull().default(false),
+    fragranceSlots: jsonb('fragrance_slots')
+      .$type<ProductFragranceSlot[]>()
+      .notNull()
+      .default(sql`'[]'::jsonb`),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   },

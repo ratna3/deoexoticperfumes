@@ -3,6 +3,45 @@ import { z } from 'zod';
 export const PRODUCT_STATUSES = ['draft', 'published', 'archived'] as const;
 export const PRODUCT_CURRENCIES = ['INR', 'USD', 'EUR', 'GBP'] as const;
 export const PRODUCT_CATEGORIES = ['Attar', 'Perfume', 'Dhoop', 'Gift Sets'] as const;
+export const PRODUCT_FRAGRANCE_SOURCES = ['aromapick', 'manual'] as const;
+
+const productFragranceSlotSchema = z
+  .object({
+    source: z.enum(PRODUCT_FRAGRANCE_SOURCES),
+    manualOptions: z
+      .array(
+        z
+          .string()
+          .transform((value) => value.trim().replace(/\s+/g, ' '))
+          .pipe(z.string().min(1).max(120, 'Use 120 characters or fewer per fragrance.'))
+      )
+      .max(20, 'Add no more than 20 manual fragrances per bottle.')
+      .default([]),
+  })
+  .strict()
+  .superRefine((slot, ctx) => {
+    if (slot.source === 'manual' && slot.manualOptions.length === 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['manualOptions'],
+        message: 'Enter at least one fragrance for this bottle.',
+      });
+    }
+    if (slot.source === 'aromapick' && slot.manualOptions.length > 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['manualOptions'],
+        message: 'AromaPick bottles cannot include manual fragrance options.',
+      });
+    }
+    if (new Set(slot.manualOptions.map((option) => option.toLowerCase())).size !== slot.manualOptions.length) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['manualOptions'],
+        message: 'Remove duplicate manual fragrance options.',
+      });
+    }
+  });
 
 export const VERCEL_BLOB_HOST_SUFFIX = '.public.blob.vercel-storage.com';
 
@@ -162,6 +201,10 @@ export const productUpsertSchema = z
       .optional()
       .transform((v) => (v ? v : null)),
     featured: z.boolean().default(false),
+    fragranceSlots: z
+      .array(productFragranceSlotSchema)
+      .max(20, 'A product can have up to 20 selectable bottles.')
+      .default([]),
     images: z.array(productImageInputSchema).max(12, 'Maximum 12 images allowed').default([]),
     variants: z.array(productVariantInputSchema).max(100, 'Maximum 100 variants allowed').default([]),
   })

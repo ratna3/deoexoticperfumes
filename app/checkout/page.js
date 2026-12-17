@@ -8,6 +8,7 @@ import { useSession } from 'next-auth/react';
 import { useCart } from '../context/CartContext';
 import { formatPrice } from '../data/products';
 import { PAYMENT_METHODS } from '../data/payment-methods';
+import { AROMAPICK_AUDIENCES } from '@/src/lib/aromapick-constants';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { EditorialIcon } from '@/components/ui/editorial-icon';
 import styles from './checkout.module.css';
@@ -101,7 +102,15 @@ export default function CheckoutPage() {
             aromaPickFragranceIds: i.aromaPickFragranceIds,
             aromaPickAudience: i.aromaPickAudience,
             aromaPickNoteTags: i.aromaPickNoteTags,
-            aromaPickPackaging: i.aromaPickPackaging
+            aromaPickPackaging: i.aromaPickPackaging,
+            fragranceAudience: i.fragranceAudience,
+            bottleSelections: i.bottleSelections?.map(
+              ({ bottleIndex, fragranceId, manualFragrance }) => ({
+                bottleIndex,
+                ...(fragranceId ? { fragranceId } : {}),
+                ...(manualFragrance ? { manualFragrance } : {}),
+              })
+            ),
           })),
           totalAmount: totalPrice
         })
@@ -401,6 +410,20 @@ export default function CheckoutPage() {
                     <div className={styles.itemMeta}>
                       <h4 className={styles.itemTitle}>{item.name}</h4>
                       <span className={styles.itemQty}>Qty: {item.quantity}</span>
+                      {item.fragranceAudience && item.bottleChoices?.length > 0 && (
+                        <div className={styles.bottleChoices}>
+                          <span>
+                            {AROMAPICK_AUDIENCES.find(
+                              (audience) => audience.value === item.fragranceAudience
+                            )?.label}
+                          </span>
+                          {item.bottleChoices.map((choice) => (
+                            <span key={choice.bottle}>
+                              {choice.bottle}: {choice.fragrance}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
                     <span className={styles.itemPrice}>
                       {formatPrice(item.price * item.quantity)}

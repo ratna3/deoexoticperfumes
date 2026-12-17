@@ -8,6 +8,7 @@ import { useCart } from '../context/CartContext';
 import { formatPrice } from '../data/products';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { EditorialIcon } from '@/components/ui/editorial-icon';
+import { AROMAPICK_AUDIENCES } from '@/src/lib/aromapick-constants';
 import styles from './cart.module.css';
 
 export default function CartPage() {
@@ -143,6 +144,20 @@ export default function CartPage() {
                     {item.aromaPickNoteTags && (
                       <span style={{ display: 'block', fontSize: '0.75rem', color: 'var(--ink-muted)', marginTop: '2px' }}>
                         Notes: {item.aromaPickNoteTags.join(', ')}
+                      </span>
+                    )}
+                    {item.fragranceAudience && item.bottleChoices?.length > 0 && (
+                      <span className={styles.bottleChoices}>
+                        <span>
+                          {AROMAPICK_AUDIENCES.find(
+                            (audience) => audience.value === item.fragranceAudience
+                          )?.label}
+                        </span>
+                        {item.bottleChoices.map((choice) => (
+                          <span key={choice.bottle}>
+                            {choice.bottle}: {choice.fragrance}
+                          </span>
+                        ))}
                       </span>
                     )}
                     {item.selectedSize && <span className={styles.itemSize}>Volume: {item.selectedSize}</span>}

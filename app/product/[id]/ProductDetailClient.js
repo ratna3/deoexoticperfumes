@@ -12,9 +12,22 @@ import { DiffusionText } from '@/components/ui/diffusion-text';
 import { ScrollEncryptedText } from '@/components/ui/scroll-encrypted-text';
 import { NotesAccordion } from '@/components/ui/notes-accordion';
 import { EditorialIcon } from '@/components/ui/editorial-icon';
+import { AROMAPICK_AUDIENCES } from '@/src/lib/aromapick-constants';
 import styles from './product.module.css';
 
-export default function ProductDetailClient({ product, relatedProducts = [] }) {
+function getSelectionHash(value) {
+  let hash = 2166136261;
+  for (let index = 0; index < value.length; index += 1) {
+    hash = Math.imul(hash ^ value.charCodeAt(index), 16777619);
+  }
+  return (hash >>> 0).toString(36);
+}
+
+export default function ProductDetailClient({
+  product,
+  relatedProducts = [],
+  aromaPickFragrances = [],
+}) {
   const router = useRouter();
   const { addItem, setIsCartOpen } = useCart();
 
@@ -25,6 +38,13 @@ export default function ProductDetailClient({ product, relatedProducts = [] }) {
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState('story');
   const [addedAnim, setAddedAnim] = useState(false);
+  const [fragranceAudience, setFragranceAudience] = useState('');
+  const [selectedBottleFragrances, setSelectedBottleFragrances] = useState([]);
+  const fragranceSlots = Array.isArray(product?.fragranceSlots) ? product.fragranceSlots : [];
+  const isFragranceSelectionComplete =
+    fragranceSlots.length === 0 ||
+    (Boolean(fragranceAudience) &&
+      fragranceSlots.every((_, index) => Boolean(selectedBottleFragrances[index])));
 
   if (!product) {
     return (
@@ -56,15 +76,66 @@ export default function ProductDetailClient({ product, relatedProducts = [] }) {
     { icon: 'wind', label: 'Sillage', value: product.sillage },
   ].filter((spec) => spec.value);
 
-  const handleAddToCart = () => {
-    addItem({
+  const createCartItem = () => {
+    const bottleSelections = fragranceSlots.map((slot, bottleIndex) => {
+      const selectedValue = selectedBottleFragrances[bottleIndex];
+      if (slot.source === 'aromapick') {
+        const fragrance = aromaPickFragrances.find((entry) => entry.id === selectedValue);
+        return {
+          bottleIndex,
+          fragranceId: selectedValue,
+          bottle: `Attar ${bottleIndex + 1}`,
+          fragrance: fragrance?.name || '',
+        };
+      }
+      return {
+        bottleIndex,
+        manualFragrance: selectedValue,
+        bottle: `Attar ${bottleIndex + 1}`,
+        fragrance: selectedValue,
+      };
+    });
+    const selectionKey = JSON.stringify([
+      selectedSize.size,
+      fragranceAudience,
+      bottleSelections.map(({ bottleIndex, fragranceId, manualFragrance }) => ({
+        bottleIndex,
+        fragranceId,
+        manualFragrance,
+      })),
+    ]);
+
+    return {
       ...product,
-      id: `${product.id}-${selectedSize.size}`,
+      id: fragranceSlots.length
+        ? `${String(product.id).slice(0, 100)}-${getSelectionHash(selectionKey)}`
+        : `${product.id}-${selectedSize.size}`,
       productId: product.id,
       name: selectedSize.size ? `${product.name} (${selectedSize.size})` : product.name,
       price: currentPrice,
       selectedSize: selectedSize.size,
-    }, quantity);
+      ...(fragranceSlots.length > 0
+        ? {
+            fragranceAudience,
+            bottleSelections: bottleSelections.map(
+              ({ bottleIndex, fragranceId, manualFragrance }) => ({
+                bottleIndex,
+                ...(fragranceId ? { fragranceId } : {}),
+                ...(manualFragrance ? { manualFragrance } : {}),
+              })
+            ),
+            bottleChoices: bottleSelections.map(({ bottle, fragrance }) => ({
+              bottle,
+              fragrance,
+            })),
+          }
+        : {}),
+    };
+  };
+
+  const handleAddToCart = () => {
+    if (!isFragranceSelectionComplete) return;
+    addItem(createCartItem(), quantity);
 
     setIsCartOpen(true);
     setAddedAnim(true);
@@ -72,14 +143,8 @@ export default function ProductDetailClient({ product, relatedProducts = [] }) {
   };
 
   const handleBuyNow = () => {
-    addItem({
-      ...product,
-      id: `${product.id}-${selectedSize.size}`,
-      productId: product.id,
-      name: selectedSize.size ? `${product.name} (${selectedSize.size})` : product.name,
-      price: currentPrice,
-      selectedSize: selectedSize.size,
-    }, quantity);
+    if (!isFragranceSelectionComplete) return;
+    addItem(createCartItem(), quantity);
     router.push('/checkout');
   };
 
@@ -184,6 +249,94 @@ export default function ProductDetailClient({ product, relatedProducts = [] }) {
               </div>
             )}
 
+            {fragranceSlots.length > 0 && (
+              <section className={styles.fragranceSelection} aria-labelledby="fragrance-selection-title">
+                <h2 className={styles.fragranceSelectionTitle} id="fragrance-selection-title">
+                  Choose your fragrances
+                </h2>
+                <p className={styles.fragranceSelectionDescription}>
+                  Select who the attars are for, then choose a fragrance for each bottle.
+                </p>
+                <div className={styles.fragranceField}>
+                  <label className={styles.sectionLabel} htmlFor="fragrance-audience">
+                    Fragrance audience
+                  </label>
+                  <select
+                    id="fragrance-audience"
+                    className={styles.fragranceSelect}
+                    value={fragranceAudience}
+                    onChange={(event) => {
+                      setFragranceAudience(event.target.value);
+                      setSelectedBottleFragrances([]);
+                    }}
+                    required
+                  >
+                    <option value="">Choose an audience</option>
+                    {AROMAPICK_AUDIENCES.map((audience) => (
+                      <option key={audience.value} value={audience.value}>
+                        {audience.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {fragranceAudience &&
+                  fragranceSlots.map((slot, index) => {
+                    const options =
+                      slot.source === 'aromapick'
+                        ? aromaPickFragrances.filter((fragrance) =>
+                            fragrance.audienceCategories.includes(fragranceAudience)
+                          )
+                        : slot.manualOptions;
+                    return (
+                      <div className={styles.fragranceField} key={`${index}-${slot.source}`}>
+                        <label className={styles.sectionLabel} htmlFor={`bottle-fragrance-${index}`}>
+                          Attar {index + 1}
+                        </label>
+                        <select
+                          id={`bottle-fragrance-${index}`}
+                          className={styles.fragranceSelect}
+                          value={selectedBottleFragrances[index] || ''}
+                          onChange={(event) =>
+                            setSelectedBottleFragrances((current) => {
+                              const next = [...current];
+                              next[index] = event.target.value;
+                              return next;
+                            })
+                          }
+                          required
+                          disabled={options.length === 0}
+                        >
+                          <option value="">
+                            {options.length > 0 ? 'Choose a fragrance' : 'No fragrances available'}
+                          </option>
+                          {slot.source === 'aromapick'
+                            ? options.map((fragrance) => (
+                                <option key={fragrance.id} value={fragrance.id}>
+                                  {fragrance.name}
+                                </option>
+                              ))
+                            : options.map((fragrance) => (
+                                <option key={fragrance} value={fragrance}>
+                                  {fragrance}
+                                </option>
+                              ))}
+                        </select>
+                        {options.length === 0 && (
+                          <p className={styles.fragranceSelectionHint} role="status">
+                            No fragrances are listed for this bottle and audience yet.
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
+                {!isFragranceSelectionComplete && (
+                  <p className={styles.fragranceSelectionHint} aria-live="polite">
+                    Choose an audience and a fragrance for every bottle to continue.
+                  </p>
+                )}
+              </section>
+            )}
+
             {/* Quantity and Actions */}
             <div className={styles.actionsGroup}>
               <div className={styles.quantityPicker}>
@@ -208,6 +361,7 @@ export default function ProductDetailClient({ product, relatedProducts = [] }) {
 
               <button
                 type="button"
+                disabled={!isFragranceSelectionComplete}
                 className={`btn btn-primary ${styles.addToCartBtn} ${addedAnim ? styles.buttonAdded : ''}`}
                 onClick={handleAddToCart}
                 id="product-add-to-cart"
@@ -220,6 +374,7 @@ export default function ProductDetailClient({ product, relatedProducts = [] }) {
 
             <button
               type="button"
+              disabled={!isFragranceSelectionComplete}
               className={`btn btn-secondary ${styles.buyNowBtn}`}
               onClick={handleBuyNow}
               id="product-buy-now"

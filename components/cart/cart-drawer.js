@@ -12,6 +12,7 @@ import { formatPrice } from '@/app/data/products';
 import { EditorialIcon } from '@/components/ui/editorial-icon';
 import { SPRINGS, EASINGS } from '@/lib/motion/tokens';
 import { RollingTally } from './rolling-tally';
+import { AROMAPICK_AUDIENCES } from '@/src/lib/aromapick-constants';
 
 export function CartDrawer() {
   const router = useRouter();
@@ -317,6 +318,29 @@ export function CartDrawer() {
                         {item.packagingTier && (
                           <div style={{ fontSize: '0.75rem', color: 'var(--accent)', marginTop: '2px' }}>
                             Box: {item.packagingTier}
+                          </div>
+                        )}
+
+                        {item.fragranceAudience && item.bottleChoices?.length > 0 && (
+                          <div
+                            style={{
+                              display: 'grid',
+                              gap: '2px',
+                              fontSize: '0.75rem',
+                              color: 'var(--ink-muted)',
+                              marginTop: '4px',
+                            }}
+                          >
+                            <span>
+                              {AROMAPICK_AUDIENCES.find(
+                                (audience) => audience.value === item.fragranceAudience
+                              )?.label}
+                            </span>
+                            {item.bottleChoices.map((choice) => (
+                              <span key={choice.bottle}>
+                                {choice.bottle}: {choice.fragrance}
+                              </span>
+                            ))}
                           </div>
                         )}
 

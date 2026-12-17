@@ -195,6 +195,40 @@
   font-size: var(--text-xs);
 }
 
+.fragranceSlotList {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.fragranceSlot {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--ground-field);
+}
+
+.fragranceSlotHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fragranceSlotTitle {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+
+.fragranceEditor {
+  min-width: 340px;
+  max-width: 560px;
+  padding: 16px 0;
+}
+
 .card {
   background: var(--ground-raised);
   border: 1px solid var(--border);

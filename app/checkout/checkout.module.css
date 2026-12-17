@@ -240,6 +240,14 @@
   color: var(--ink-muted);
 }
 
+.bottleChoices {
+  display: grid;
+  gap: 2px;
+  margin-top: 4px;
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
+}
+
 .itemPrice {
   font-size: var(--text-sm);
   font-weight: 500;

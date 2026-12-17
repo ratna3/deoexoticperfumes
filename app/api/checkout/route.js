@@ -6,6 +6,7 @@ import { PACKAGING_TIERS } from '../../../lib/data/scents';
 import { logServerError } from '../../../src/lib/server-errors';
 import { getAromaPickFragrances } from '@/src/lib/aromapick';
 import { validateAromaPickBundle } from '@/src/lib/aromapick-order';
+import { validateProductFragranceSelection } from '@/src/lib/product-fragrance-order';
 
 const MAX_ORDER_ITEMS = 50;
 const MAX_ITEM_QUANTITY = 100;
@@ -189,12 +190,38 @@ export async function POST(request) {
         );
       }
 
+      let fragranceDetails = {};
+      if (product.fragranceSlots?.length > 0) {
+        if (product.fragranceSlots.some((slot) => slot.source === 'aromapick')) {
+          aromaPickCatalog ??= await getAromaPickFragrances();
+        }
+        const selection = validateProductFragranceSelection(
+          product.fragranceSlots,
+          aromaPickCatalog || [],
+          {
+            fragranceAudience: item.fragranceAudience,
+            bottleSelections: item.bottleSelections,
+          }
+        );
+        if (!selection.success) {
+          return NextResponse.json(
+            { success: false, message: selection.message },
+            { status: 400 }
+          );
+        }
+        fragranceDetails = {
+          fragranceAudience: selection.audience,
+          bottleSelections: selection.bottleSelections,
+        };
+      }
+
       normalizedItems.push({
         id: product.id,
         name: product.name,
         size: item.size,
         price,
         quantity: item.quantity,
+        ...fragranceDetails,
       });
     }
 

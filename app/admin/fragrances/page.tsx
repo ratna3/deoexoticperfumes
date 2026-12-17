@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { AromaPickFragranceForm } from '@/components/admin/aromapick-fragrance-form';
+import { DeleteAromaPickFragranceButton } from '@/components/admin/aromapick-fragrance-actions';
 import { getVerifiedAdminSession } from '@/src/lib/admin-auth';
 import { getAdminAromaPickFragrances } from '@/src/lib/admin-queries';
 import { AROMAPICK_AUDIENCES } from '@/src/lib/aromapick-constants';
@@ -59,6 +60,7 @@ export default async function AdminAromaPickFragrancesPage() {
                   <th scope="col">For</th>
                   <th scope="col">Price</th>
                   <th scope="col">Fragrance notes</th>
+                  <th scope="col">Manage</th>
                 </tr>
               </thead>
               <tbody>
@@ -87,6 +89,30 @@ export default async function AdminAromaPickFragrancesPage() {
                       {fragrance.notes && (
                         <p className={styles.aromaNotesCell}>{fragrance.notes}</p>
                       )}
+                    </td>
+                    <td>
+                      <div className={styles.rowActions}>
+                        <details>
+                          <summary className={styles.smallBtn}>Edit</summary>
+                          <div className={styles.fragranceEditor}>
+                            <AromaPickFragranceForm
+                              fragrance={{
+                                id: fragrance.id,
+                                name: fragrance.name,
+                                similarTo: fragrance.similarTo,
+                                notes: fragrance.notes,
+                                noteTags: fragrance.noteTags,
+                                audienceCategories: fragrance.audienceCategories,
+                                price: fragrance.price,
+                              }}
+                            />
+                          </div>
+                        </details>
+                        <DeleteAromaPickFragranceButton
+                          id={fragrance.id}
+                          name={fragrance.name}
+                        />
+                      </div>
                     </td>
                   </tr>
                 ))}

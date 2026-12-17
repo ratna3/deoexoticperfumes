@@ -20,7 +20,10 @@ vi.mock('@/src/lib/rate-limit', () => ({
   checkRateLimit: mocks.checkRateLimit,
 }));
 
-import { saveAromaPickFragranceAction } from '@/app/admin/actions';
+import {
+  deleteAromaPickFragranceAction,
+  saveAromaPickFragranceAction,
+} from '@/app/admin/actions';
 import { UnauthorizedAdminError } from '@/src/lib/admin-auth';
 import { aromaPickFragranceSchema } from '@/src/lib/validation/aromapick';
 
@@ -124,6 +127,91 @@ describe('admin AromaPick fragrance actions', () => {
     expect(batch).toHaveBeenCalledOnce();
     expect(batch.mock.calls[0][0]).toHaveLength(2);
     expect(mocks.revalidatePath).toHaveBeenCalledWith('/aromapick');
+  });
+
+  it('updates an existing AromaPick fragrance and audits the edit', async () => {
+    const fragranceId = 'c70e3207-fb53-4af4-9ed1-f2de9f2bac57';
+    const updateWhere = vi.fn(() => ({}));
+    const updateSet = vi.fn(() => ({ where: updateWhere }));
+    const insertedValues: Record<string, unknown>[] = [];
+    const insert = vi.fn(() => ({
+      values: vi.fn((values: Record<string, unknown>) => {
+        insertedValues.push(values);
+        return { values };
+      }),
+    }));
+    const selectLimit = vi.fn().mockResolvedValue([{ id: fragranceId }]);
+    const selectWhere = vi.fn(() => ({ limit: selectLimit }));
+    const selectFrom = vi.fn(() => ({ where: selectWhere }));
+    const batch = vi.fn().mockResolvedValue([]);
+    mocks.getDb.mockReturnValue({
+      select: vi.fn(() => ({ from: selectFrom })),
+      update: vi.fn(() => ({ set: updateSet })),
+      insert,
+      batch,
+    });
+
+    const result = await saveAromaPickFragranceAction(
+      { ok: false, error: '' },
+      createFormData({
+        id: fragranceId,
+        name: 'Updated Amber',
+        similarTo: '',
+        notes: 'Warm amber.',
+        noteTags: 'amber',
+        audienceCategories: 'unisex',
+        price: '650',
+      })
+    );
+
+    expect(result).toEqual({ ok: true, data: { id: fragranceId, name: 'Updated Amber' } });
+    expect(updateSet).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'Updated Amber',
+        audienceCategories: ['unisex'],
+        price: '650',
+      })
+    );
+    expect(insertedValues).toContainEqual(
+      expect.objectContaining({ action: 'update', entity: 'aromapick_fragrance' })
+    );
+    expect(batch).toHaveBeenCalledOnce();
+  });
+
+  it('deletes an AromaPick fragrance and records the deletion', async () => {
+    const fragranceId = 'c70e3207-fb53-4af4-9ed1-f2de9f2bac57';
+    const selectLimit = vi.fn().mockResolvedValue([{ id: fragranceId, name: 'Amber No. 4' }]);
+    const selectWhere = vi.fn(() => ({ limit: selectLimit }));
+    const selectFrom = vi.fn(() => ({ where: selectWhere }));
+    const deleteWhere = vi.fn(() => ({}));
+    const deleteQuery = vi.fn(() => ({ where: deleteWhere }));
+    const insertedValues: Record<string, unknown>[] = [];
+    const insert = vi.fn(() => ({
+      values: vi.fn((values: Record<string, unknown>) => {
+        insertedValues.push(values);
+        return { values };
+      }),
+    }));
+    const batch = vi.fn().mockResolvedValue([]);
+    mocks.getDb.mockReturnValue({
+      select: vi.fn(() => ({ from: selectFrom })),
+      delete: deleteQuery,
+      insert,
+      batch,
+    });
+
+    const result = await deleteAromaPickFragranceAction(fragranceId);
+
+    expect(result).toEqual({ ok: true, data: undefined });
+    expect(deleteWhere).toHaveBeenCalledOnce();
+    expect(insertedValues).toContainEqual(
+      expect.objectContaining({
+        action: 'delete',
+        entity: 'aromapick_fragrance',
+        diff: { name: 'Amber No. 4' },
+      })
+    );
+    expect(batch).toHaveBeenCalledOnce();
   });
 
   it('rejects unauthenticated writes before accessing the database', async () => {

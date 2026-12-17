@@ -150,6 +150,7 @@ export async function saveProductAction(
               category: input.category,
               badge: input.badge,
               featured: input.featured,
+              fragranceSlots: input.fragranceSlots,
               updatedAt: new Date(),
             })
             .where(eq(products.id, input.id))
@@ -175,6 +176,7 @@ export async function saveProductAction(
             category: input.category,
             badge: input.badge,
             featured: input.featured,
+            fragranceSlots: input.fragranceSlots,
           }),
     ];
 
@@ -227,6 +229,7 @@ export async function saveProductAction(
           basePrice: input.basePrice,
           imageCount: input.images.length,
           variantCount: input.variants.length,
+          fragranceSlotCount: input.fragranceSlots.length,
         },
         ip,
       })
@@ -365,6 +368,7 @@ export async function duplicateProductAction(
         category: source.category,
         badge: source.badge,
         featured: false,
+        fragranceSlots: source.fragranceSlots,
       }),
     ];
 
@@ -488,6 +492,13 @@ export async function saveAromaPickFragranceAction(
       return { ok: false, error: 'Too many requests. Please wait a moment.' };
     }
 
+    const rawId = formData.get('id');
+    const isEditing = rawId !== null;
+    const parsedId = isEditing ? uuidParamSchema.safeParse(rawId) : null;
+    if (parsedId && !parsedId.success) {
+      return { ok: false, error: 'Invalid fragrance identifier.' };
+    }
+
     const parsed = aromaPickFragranceSchema.safeParse({
       name: formData.get('name'),
       similarTo: formData.get('similarTo') ?? '',
@@ -511,28 +522,43 @@ export async function saveAromaPickFragranceAction(
       };
     }
 
-    const fragranceId = randomUUID();
+    const fragranceId = parsedId?.success ? parsedId.data : randomUUID();
     const ip = await getClientIp();
     const db = getDb();
+    const values = {
+      name: parsed.data.name,
+      similarTo: parsed.data.similarTo,
+      notes: parsed.data.notes,
+      noteTags: parsed.data.noteTags,
+      audienceCategories: parsed.data.audienceCategories,
+      price: String(parsed.data.price),
+    };
+
+    if (isEditing) {
+      const [existing] = await db
+        .select({ id: aromaFragrances.id })
+        .from(aromaFragrances)
+        .where(eq(aromaFragrances.id, fragranceId))
+        .limit(1);
+      if (!existing) {
+        return { ok: false, error: 'Fragrance not found.' };
+      }
+    }
 
     await db.batch([
-      db.insert(aromaFragrances).values({
-        id: fragranceId,
-        name: parsed.data.name,
-        similarTo: parsed.data.similarTo,
-        notes: parsed.data.notes,
-        noteTags: parsed.data.noteTags,
-        audienceCategories: parsed.data.audienceCategories,
-        price: String(parsed.data.price),
-      }),
+      isEditing
+        ? db
+            .update(aromaFragrances)
+            .set({ ...values, updatedAt: new Date() })
+            .where(eq(aromaFragrances.id, fragranceId))
+        : db.insert(aromaFragrances).values({ id: fragranceId, ...values }),
       db.insert(auditLogs).values({
         adminEmail: admin.email,
-        action: 'create',
+        action: isEditing ? 'update' : 'create',
         entity: 'aromapick_fragrance',
         entityId: fragranceId,
         diff: {
-          name: parsed.data.name,
-          similarTo: parsed.data.similarTo,
+          ...values,
           noteTags: parsed.data.noteTags,
           audienceCategories: parsed.data.audienceCategories,
           price: parsed.data.price,
@@ -551,5 +577,54 @@ export async function saveAromaPickFragranceAction(
     }
     logServerError('[Admin] saveAromaPickFragranceAction failed:', error);
     return { ok: false, error: 'Unable to save fragrance. Please try again.' };
+  }
+}
+
+export async function deleteAromaPickFragranceAction(rawId: unknown): Promise<ActionResult> {
+  try {
+    const admin = await requireAdminSession();
+    const rate = await checkRateLimit(`admin-mut:${admin.email}`, 30, 60_000);
+    if (!rate.allowed) {
+      return { ok: false, error: 'Too many requests. Please wait a moment.' };
+    }
+
+    const parsedId = uuidParamSchema.safeParse(rawId);
+    if (!parsedId.success) {
+      return { ok: false, error: 'Invalid fragrance identifier.' };
+    }
+
+    const db = getDb();
+    const [existing] = await db
+      .select({ id: aromaFragrances.id, name: aromaFragrances.name })
+      .from(aromaFragrances)
+      .where(eq(aromaFragrances.id, parsedId.data))
+      .limit(1);
+    if (!existing) {
+      return { ok: false, error: 'Fragrance not found.' };
+    }
+
+    const ip = await getClientIp();
+    await db.batch([
+      db.delete(aromaFragrances).where(eq(aromaFragrances.id, parsedId.data)),
+      db.insert(auditLogs).values({
+        adminEmail: admin.email,
+        action: 'delete',
+        entity: 'aromapick_fragrance',
+        entityId: parsedId.data,
+        diff: { name: existing.name },
+        ip,
+      }),
+    ]);
+
+    revalidatePath('/admin/fragrances');
+    revalidatePath('/admin/audit');
+    revalidatePath('/aromapick');
+    return { ok: true, data: undefined };
+  } catch (error) {
+    if (error instanceof UnauthorizedAdminError) {
+      return { ok: false, error: error.message };
+    }
+    logServerError('[Admin] deleteAromaPickFragranceAction failed:', error);
+    return { ok: false, error: 'Unable to delete fragrance. Please try again.' };
   }
 }

@@ -50,6 +50,7 @@ export default async function EditProductPage({
         category: product.category as (typeof PRODUCT_CATEGORIES)[number],
         badge: product.badge,
         featured: product.featured,
+        fragranceSlots: product.fragranceSlots,
         images: product.images.map((img) => ({
           id: img.id,
           url: img.url,

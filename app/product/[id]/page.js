@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { getDbProductById, getDbProducts } from '../../lib/db';
+import { getAromaPickFragrances } from '@/src/lib/aromapick';
 import { ProductDetailSkeleton } from '../../components/Skeleton';
 import ProductDetailClient from './ProductDetailClient';
 
@@ -68,6 +69,11 @@ export default async function ProductDetailPage({ params }) {
     notFound();
   }
 
+  const aromaPickFragrances = product.fragranceSlots.some(
+    (slot) => slot.source === 'aromapick'
+  )
+    ? await getAromaPickFragrances()
+    : [];
   const catalog = await getDbProducts();
   const relatedProducts = catalog
     .filter((candidate) => candidate.id !== product.id)
@@ -116,7 +122,11 @@ export default async function ProductDetailPage({ params }) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
       />
       <Suspense fallback={<ProductDetailSkeleton />}>
-        <ProductDetailClient product={product} relatedProducts={relatedProducts} />
+        <ProductDetailClient
+          product={product}
+          relatedProducts={relatedProducts}
+          aromaPickFragrances={aromaPickFragrances}
+        />
       </Suspense>
     </>
   );

@@ -5,10 +5,16 @@ import styles from '@/app/admin/admin.module.css';
 
 interface AromaPickNoteTagsInputProps {
   error?: string;
+  initialTags?: string[];
+  id?: string;
 }
 
-export function AromaPickNoteTagsInput({ error }: AromaPickNoteTagsInputProps) {
-  const [tags, setTags] = useState<string[]>([]);
+export function AromaPickNoteTagsInput({
+  error,
+  initialTags = [],
+  id = 'aromapick-note-tags',
+}: AromaPickNoteTagsInputProps) {
+  const [tags, setTags] = useState<string[]>(initialTags);
   const [draft, setDraft] = useState('');
   const [inputError, setInputError] = useState('');
 
@@ -41,20 +47,20 @@ export function AromaPickNoteTagsInput({ error }: AromaPickNoteTagsInputProps) {
 
   return (
     <div className={styles.fieldGroup}>
-      <label className={styles.fieldLabel} htmlFor="aromapick-note-tags">
+      <label className={styles.fieldLabel} htmlFor={id}>
         Fragrance notes
       </label>
       <div className={styles.noteTagInputRow}>
         <input
           className={styles.input}
-          id="aromapick-note-tags"
+          id={id}
           type="text"
           value={draft}
           maxLength={200}
           placeholder="Type a note and press Enter"
           aria-invalid={Boolean(error || inputError)}
           aria-describedby={
-            error || inputError ? 'aromapick-note-tags-error' : 'aromapick-note-tags-hint'
+            error || inputError ? `${id}-error` : `${id}-hint`
           }
           onChange={(event) => {
             setDraft(event.target.value);
@@ -74,7 +80,7 @@ export function AromaPickNoteTagsInput({ error }: AromaPickNoteTagsInputProps) {
           Add note
         </button>
       </div>
-      <p className={styles.formHint} id="aromapick-note-tags-hint">
+      <p className={styles.formHint} id={`${id}-hint`}>
         Add one or more searchable notes, such as rose, oud, or vanilla.
       </p>
       {tags.length > 0 && (
@@ -99,7 +105,7 @@ export function AromaPickNoteTagsInput({ error }: AromaPickNoteTagsInputProps) {
         </div>
       )}
       {(error || inputError) && (
-        <span className={styles.fieldError} id="aromapick-note-tags-error">
+        <span className={styles.fieldError} id={`${id}-error`}>
           {inputError || error}
         </span>
       )}

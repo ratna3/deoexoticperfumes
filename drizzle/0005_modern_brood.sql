@@ -1,0 +1,1 @@
+ALTER TABLE "products" ADD COLUMN "fragrance_slots" jsonb DEFAULT '[]'::jsonb NOT NULL;

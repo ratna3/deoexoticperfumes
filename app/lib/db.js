@@ -71,6 +71,7 @@ function mapDbProductToStorefront(product, images, variants) {
     applicationText: product.applicationText,
     careText: product.careText,
     notes: hasNotes ? notes : null,
+    fragranceSlots: product.fragranceSlots || [],
     longevity: product.longevity,
     sillage: product.sillage,
     distillation: product.distillation,
