@@ -93,7 +93,7 @@ export default function RootLayout({ children }) {
     name: 'Deo Exotic Perfumers',
     alternateName: 'Deo Exotic',
     url: siteUrl,
-    logo: `${siteUrl}/images/brand-logo.png`,
+    logo: `${siteUrl}/logonew.png`,
     image: `${siteUrl}/images/Treasure-box.png`,
     description: 'Handcrafted luxury attars, rare perfumes, and natural dhoop cones hydro-distilled using centuries-old Indian traditions.',
     email: 'deoexoticattalko@gmail.com',

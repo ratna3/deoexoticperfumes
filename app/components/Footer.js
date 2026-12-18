@@ -13,10 +13,10 @@ export function Footer() {
           <div className={styles.brandHeader}>
             <Link href="/" className={styles.logo} id="footer-logo">
               <Image
-                src="/images/brand-logo.png"
+                src="/logonew.png"
                 alt="Deo Exotic Perfumers"
-                width={60}
-                height={40}
+                width={42}
+                height={44}
                 className={styles.footerLogoImg}
                 priority
               />

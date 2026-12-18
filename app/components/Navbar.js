@@ -45,9 +45,9 @@ export function Navbar() {
         <nav className={`${styles.nav} container`}>
           <Link href="/" className={styles.logo} id="nav-logo">
             <Image
-              src="/images/brand-logo.png"
+              src="/logonew.png"
               alt="Deo Exotic Perfumers royal emblem logo"
-              width={68}
+              width={42}
               height={44}
               className={styles.logoImg}
               priority
