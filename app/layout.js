@@ -7,6 +7,7 @@ import { CartProvider } from './context/CartContext';
 import { AuthProvider } from '@/components/providers/auth-provider';
 import { DeviceProvider } from '@/components/providers/device-provider';
 import { SmoothScrollProvider } from '@/components/providers/smooth-scroll-provider';
+import { SITE_MEDIA } from '@/lib/data/media';
 
 const brandFont = Cormorant_Garamond({
   subsets: ['latin'],
@@ -64,7 +65,7 @@ export const metadata = {
     siteName: 'Deo Exotic Perfumers',
     images: [
       {
-        url: '/images/Treasure-box.png',
+        url: SITE_MEDIA.treasureBox,
         width: 1200,
         height: 630,
         alt: 'Deo Exotic Handcrafted Luxury Fragrances and Crystal Attar Flacons',
@@ -77,7 +78,7 @@ export const metadata = {
     card: 'summary_large_image',
     title: 'Deo Exotic Perfumers — Handcrafted Luxury Fragrances',
     description: 'Pure alcohol-free attars, rare perfumes, and exotic incense hydro-distilled in traditional copper degs.',
-    images: ['/images/Treasure-box.png'],
+    images: [SITE_MEDIA.treasureBox],
   },
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || 'gsc_verification_deo_exotic_perfumes',
@@ -103,7 +104,7 @@ export default function RootLayout({ children }) {
     alternateName: 'Deo Exotic',
     url: siteUrl,
     logo: `${siteUrl}/logonew.png`,
-    image: `${siteUrl}/images/Treasure-box.png`,
+    image: SITE_MEDIA.treasureBox,
     description: 'Handcrafted luxury attars, rare perfumes, and natural dhoop cones hydro-distilled using centuries-old Indian traditions.',
     email: 'deoexoticattalko@gmail.com',
     telephone: '+91-99999-99999',

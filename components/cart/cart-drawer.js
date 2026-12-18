@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { SITE_MEDIA } from '@/lib/data/media';
 import { motion, AnimatePresence } from 'motion/react';
 import { useCart } from '@/app/context/CartContext';
 import { useLenis } from '@/components/providers/smooth-scroll-provider';
@@ -277,7 +278,7 @@ export function CartDrawer() {
                         }}
                       >
                         <Image
-                          src={item.image || '/images/Royal-bottle.png'}
+                          src={item.image || SITE_MEDIA.royalBottle}
                           alt={item.name}
                           fill
                           sizes="72px"

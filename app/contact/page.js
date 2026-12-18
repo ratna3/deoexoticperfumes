@@ -1,4 +1,5 @@
 import { ContactClient } from './ContactClient';
+import { SITE_MEDIA } from '@/lib/data/media';
 
 export const metadata = {
   title: 'Bespoke Fragrance Consultation & Concierge | Deo Exotic',
@@ -12,7 +13,7 @@ export const metadata = {
     url: 'https://deoexoticperfumes.vercel.app/contact',
     images: [
       {
-        url: '/images/Treasure-box.png',
+        url: SITE_MEDIA.treasureBox,
         width: 1200,
         height: 630,
         alt: 'Deo Exotic Atelier Concierge',

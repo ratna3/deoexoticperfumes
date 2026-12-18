@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { SITE_MEDIA } from '@/lib/data/media';
 import { useCart } from '../context/CartContext';
 import { formatPrice } from '../data/products';
 import { Breadcrumbs } from '../components/Breadcrumbs';
@@ -113,7 +114,7 @@ export default function CartPage() {
                   ) : (
                     <div className={styles.itemImage}>
                       <Image
-                        src={item.image || '/images/Royal-bottle.png'}
+                        src={item.image || SITE_MEDIA.royalBottle}
                         alt={`${item.name} — Handcrafted Flacon Selection`}
                         fill
                         sizes="90px"

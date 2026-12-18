@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { SITE_MEDIA } from '@/lib/data/media';
 import { useSession } from 'next-auth/react';
 import { useCart } from '../context/CartContext';
 import { formatPrice } from '../data/products';
@@ -400,7 +401,7 @@ export default function CheckoutPage() {
                   <div key={item.id} className={styles.summaryItem}>
                     <div className={styles.itemImg}>
                       <Image
-                        src={item.image || '/images/Royal-bottle.png'}
+                        src={item.image || SITE_MEDIA.royalBottle}
                         alt={`${item.name} — Luxury Flacon`}
                         fill
                         sizes="60px"

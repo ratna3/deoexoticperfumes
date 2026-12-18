@@ -4,6 +4,7 @@ import { Breadcrumbs } from '../components/Breadcrumbs';
 import { DiffusionText } from '@/components/ui/diffusion-text';
 import { ScrollEncryptedText } from '@/components/ui/scroll-encrypted-text';
 import { EditorialIcon } from '@/components/ui/editorial-icon';
+import { SITE_MEDIA } from '@/lib/data/media';
 import styles from './about.module.css';
 
 export const metadata = {
@@ -18,7 +19,7 @@ export const metadata = {
     url: 'https://deoexoticperfumes.vercel.app/about',
     images: [
       {
-        url: '/images/Treasure-box.png',
+        url: SITE_MEDIA.treasureBox,
         width: 1200,
         height: 630,
         alt: 'Deo Exotic Distillation Heritage and Artisanal Treasure Chest',
@@ -58,7 +59,7 @@ export default function AboutPage() {
             <div className={styles.splitImage}>
               <div className={styles.imageCard}>
                 <Image
-                  src="/images/Treasure-box.png"
+                  src={SITE_MEDIA.treasureBox}
                   alt="Deo Exotic artisanal treasure chest with crystal flacons and pure ittar oils"
                   fill
                   sizes="(max-width: 768px) 100vw, 50vw"

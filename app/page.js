@@ -6,6 +6,8 @@ import { DiffusionText } from '@/components/ui/diffusion-text';
 import { ScrollEncryptedText } from '@/components/ui/scroll-encrypted-text';
 import { ParallaxGrid } from '@/components/ui/parallax-grid';
 import { getDbProducts } from './lib/db';
+import { SITE_MEDIA } from '@/lib/data/media';
+import { COCREATE_HIGHLIGHTS, COCREATE_GALLERY } from '@/lib/data/cocreate';
 import styles from './page.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -22,7 +24,7 @@ export const metadata = {
     url: 'https://deoexoticperfumes.vercel.app',
     images: [
       {
-        url: '/images/Treasure-box.png',
+        url: SITE_MEDIA.treasureBox,
         width: 1200,
         height: 630,
         alt: 'Deo Exotic Handcrafted Luxury Fragrances and Crystal Flacons',
@@ -42,7 +44,7 @@ export default async function Home() {
       <section className={styles.hero} id="hero">
         <div className={styles.heroBackground}>
           <Image
-            src="/images/Treasure-box.png"
+            src={SITE_MEDIA.treasureBox}
             alt="Handcrafted luxury velvet-lined treasure chest containing crystal flacons of pure attar oil"
             fill
             priority
@@ -166,7 +168,7 @@ export default async function Home() {
         <div className={`${styles.craftInner} container`}>
           <div className={`${styles.craftImage} reveal`}>
             <Image
-              src="/images/exotic-box.png"
+              src={SITE_MEDIA.exoticBox}
               alt="Artisan coffret gift box containing five rare perfume flacons by Deo Exotic"
               width={600}
               height={600}
@@ -192,6 +194,58 @@ export default async function Home() {
             <Link href="/about" className="btn btn-secondary reveal reveal-delay-3" id="home-discover-heritage">
               Discover Our Heritage
             </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Global Recognition: CoCreate Las Vegas ─────── */}
+      <section className={`${styles.recognition} section`} id="global-recognition">
+        <div className="container">
+          <div className={`${styles.recognitionHeader} reveal`}>
+            <span className={styles.recognitionEyebrow}>
+              Las Vegas, Nevada, US • Alibaba.com CoCreate Pitch 2025
+            </span>
+            <DiffusionText as="h2" className={styles.recognitionTitle}>
+              Climbed to the Top 70 Among 10,000+ Global Startups
+            </DiffusionText>
+            <ScrollEncryptedText
+              text="Competing against more than 10,000 startups and businesses in Las Vegas, Nevada, US, Deo Exotic Perfumers earned a place in the Official Top 70 — bringing Indian attar heritage to the global stage."
+              className={styles.recognitionDesc}
+            />
+          </div>
+
+          <div className={`${styles.recognitionGrid} reveal`}>
+            {[COCREATE_HIGHLIGHTS.pitching, COCREATE_HIGHLIGHTS.certificate].map((item) => (
+              <figure key={item.src} className={styles.recognitionCard}>
+                <div className={styles.recognitionMedia}>
+                  <Image
+                    src={item.src}
+                    alt={item.alt}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    className={styles.recognitionImg}
+                  />
+                  <span className={styles.recognitionBadge}>{item.badge}</span>
+                </div>
+                <figcaption className={styles.recognitionCaption}>{item.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+
+        <div className={styles.carouselViewport} aria-label="CoCreate Las Vegas 2025 photo gallery">
+          <div className={styles.carouselTrack}>
+            {[...COCREATE_GALLERY, ...COCREATE_GALLERY].map((photo, idx) => (
+              <div key={`${photo.src}-${idx}`} className={styles.carouselSlide}>
+                <Image
+                  src={photo.src}
+                  alt={photo.alt}
+                  fill
+                  sizes="(max-width: 768px) 70vw, 340px"
+                  className={styles.carouselImg}
+                />
+              </div>
+            ))}
           </div>
         </div>
       </section>

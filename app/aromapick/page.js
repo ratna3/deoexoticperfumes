@@ -4,6 +4,7 @@ import { DiffusionText } from '@/components/ui/diffusion-text';
 import { ScrollEncryptedText } from '@/components/ui/scroll-encrypted-text';
 import { AromaPickBuilder } from '@/components/finder/aromapick-builder';
 import { getAromaPickFragrances } from '@/src/lib/aromapick';
+import { SITE_MEDIA } from '@/lib/data/media';
 import styles from './aromapick.module.css';
 import aboutStyles from '../about/about.module.css';
 
@@ -21,7 +22,7 @@ export const metadata = {
     url: 'https://deoexoticperfumes.vercel.app/aromapick',
     images: [
       {
-        url: '/images/Treasure-box.png',
+        url: SITE_MEDIA.treasureBox,
         width: 1200,
         height: 630,
         alt: 'AromaPick fragrance profiles by Deo Exotic Perfumers',

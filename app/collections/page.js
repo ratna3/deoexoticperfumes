@@ -4,6 +4,7 @@ import { Breadcrumbs } from '../components/Breadcrumbs';
 import { DiffusionText } from '@/components/ui/diffusion-text';
 import { ScrollEncryptedText } from '@/components/ui/scroll-encrypted-text';
 import styles from './collections.module.css';
+import { SITE_MEDIA } from '@/lib/data/media';
 
 export const metadata = {
   title: 'Curated Fragrance Collections | Deo Exotic',
@@ -17,7 +18,7 @@ export const metadata = {
     url: 'https://deoexoticperfumes.vercel.app/collections',
     images: [
       {
-        url: '/images/Treasure-box.png',
+        url: SITE_MEDIA.treasureBox,
         width: 1200,
         height: 630,
         alt: 'Deo Exotic Curated Fragrance Collections',
@@ -32,7 +33,7 @@ const collections = [
     title: 'The Imperial Oud Series',
     subtitle: 'Wild Agarwood • Cambodia • Assam',
     description: 'Resinous, deeply enigmatic, and revered for millenia. Our single-origin oud distillations are harvested from naturally resinous aged agarwood trees, aged in traditional leather kupis to coax sublime honeyed, animalic, and balsamic depths.',
-    image: '/images/Royal-bottle.png',
+    image: SITE_MEDIA.royalBottle,
     link: '/shop?category=Attar',
     tag: 'Single-Origin Distillations'
   },
@@ -41,7 +42,7 @@ const collections = [
     title: 'Artisanal Keepsake Coffrets',
     subtitle: 'Hand-Carved Rosewood & Velvet Caskets',
     description: 'Masterpieces of North Indian decorative craftsmanship. Each chest is handcrafted by master artisans with pure brass inlay and velvet lining, housing crystal decanters filled with our most prized reserve attars.',
-    image: '/images/Treasure-box.png',
+    image: SITE_MEDIA.treasureBox,
     link: '/shop?category=Gift+Sets',
     tag: 'Collector Heirlooms'
   },
@@ -50,7 +51,7 @@ const collections = [
     title: 'Vedic Temple Dhoop & Incense',
     subtitle: 'Charcoal-Free • Mysore Sandalwood • Loban',
     description: 'Hand-kneaded using pure ground sandalwood, Himalayan herbs, guggal, and natural attars. Formulated according to ancient Atharva Vedic texts to purify spaces, calm the mind, and elevate daily contemplation without harsh smoke.',
-    image: '/images/dhoop-cones.jpg',
+    image: SITE_MEDIA.dhoopCones,
     link: '/shop?category=Dhoop',
     tag: 'Pure Botanicals'
   },
@@ -59,7 +60,7 @@ const collections = [
     title: 'The Grand Shamama & Floral Vault',
     subtitle: 'Kannauj Copper Alembic Still Distillations',
     description: 'The crowning achievement of Indian perfumery science: Shamama Al-Amber distilled continuously over 30 days, alongside pure Ruh Gulab extracted from tens of thousands of freshly hand-plucked damask roses at daybreak.',
-    image: '/images/exotic-box.png',
+    image: SITE_MEDIA.exoticBox,
     link: '/shop?category=Attar',
     tag: 'Heritage Distillations'
   }

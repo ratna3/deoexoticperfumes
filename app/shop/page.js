@@ -1,5 +1,6 @@
 import { getDbProducts } from '../lib/db';
 import { ShopClient } from './ShopClient';
+import { SITE_MEDIA } from '@/lib/data/media';
 
 export const metadata = {
   title: 'Shop Handcrafted Fragrances & Attars | Deo Exotic',
@@ -13,7 +14,7 @@ export const metadata = {
     url: 'https://deoexoticperfumes.vercel.app/shop',
     images: [
       {
-        url: '/images/Treasure-box.png',
+        url: SITE_MEDIA.treasureBox,
         width: 1200,
         height: 630,
         alt: 'Deo Exotic Handcrafted Fragrance Collection',

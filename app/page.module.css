@@ -404,3 +404,174 @@
     flex-direction: column;
   }
 }
+
+/* ── Global Recognition: CoCreate Las Vegas ────────────── */
+.recognition {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: radial-gradient(circle at 50% 0%, rgba(196, 132, 29, 0.08), transparent 65%);
+  overflow: hidden;
+}
+
+.recognitionHeader {
+  text-align: center;
+  max-width: 760px;
+  margin: 0 auto var(--space-3xl);
+}
+
+.recognitionEyebrow {
+  display: inline-block;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: var(--space-md);
+}
+
+.recognitionTitle {
+  font-size: var(--text-4xl);
+  font-weight: 300;
+  line-height: 1.08;
+  margin-bottom: var(--space-lg);
+}
+
+.recognitionDesc {
+  color: var(--ink-soft);
+  font-size: var(--text-base);
+  line-height: 1.7;
+  margin: 0 auto;
+}
+
+.recognitionGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-2xl);
+  margin-bottom: var(--space-3xl);
+}
+
+.recognitionCard {
+  margin: 0;
+  background: var(--ground-raised);
+  border: 1px solid rgba(196, 132, 29, 0.25);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: border-color var(--duration-base) ease, transform var(--duration-base) var(--ease-out);
+}
+
+.recognitionCard:hover {
+  border-color: rgba(196, 132, 29, 0.55);
+  transform: translateY(-2px);
+}
+
+.recognitionMedia {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  overflow: hidden;
+  background: var(--ground);
+}
+
+.recognitionImg {
+  object-fit: cover;
+  object-position: center 22%;
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+.recognitionCard:hover .recognitionImg {
+  transform: scale(1.03);
+}
+
+.recognitionBadge {
+  position: absolute;
+  left: var(--space-md);
+  bottom: var(--space-md);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(10, 10, 10, 0.82);
+  border: 1px solid rgba(196, 132, 29, 0.45);
+  color: #ecd9ab;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  backdrop-filter: blur(8px);
+}
+
+.recognitionCaption {
+  padding: var(--space-lg) var(--space-xl);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.carouselViewport {
+  width: 100%;
+  overflow: hidden;
+  padding: var(--space-sm) 0;
+  mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+}
+
+.carouselTrack {
+  display: flex;
+  gap: var(--space-lg);
+  width: max-content;
+  will-change: transform;
+  animation: cocreateMarquee 48s linear infinite;
+}
+
+.carouselViewport:hover .carouselTrack,
+.carouselViewport:focus-within .carouselTrack {
+  animation-play-state: paused;
+}
+
+.carouselSlide {
+  position: relative;
+  flex: 0 0 auto;
+  width: clamp(240px, 28vw, 340px);
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--ground-raised);
+}
+
+.carouselImg {
+  object-fit: cover;
+  object-position: center 22%;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.carouselSlide:hover .carouselImg {
+  transform: scale(1.04);
+}
+
+@keyframes cocreateMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (max-width: 768px) {
+  .recognitionGrid {
+    grid-template-columns: 1fr;
+    gap: var(--space-xl);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carouselViewport {
+    overflow-x: auto;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+
+  .carouselTrack {
+    animation: none;
+    padding: 0 var(--gutter);
+  }
+}
