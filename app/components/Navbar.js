@@ -47,8 +47,8 @@ export function Navbar() {
             <Image
               src="/logonew.png"
               alt="Deo Exotic Perfumers royal emblem logo"
-              width={42}
-              height={44}
+              width={51}
+              height={54}
               className={styles.logoImg}
               priority
             />

@@ -20,7 +20,7 @@
 .brandHeader {
   display: flex;
   align-items: center;
-  gap: var(--space-md);
+  gap: var(--space-lg);
 }
 
 .brandInfo {
@@ -30,18 +30,17 @@
 }
 
 .businessName {
-  font-family: var(--font-logo), 'Cinzel', Georgia, serif;
+  font-family: var(--font-brand), 'Cormorant Garamond', Georgia, serif;
   font-weight: 600;
-  font-size: 1.15rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 1.5rem;
+  letter-spacing: 0.04em;
   color: var(--ink);
   background: linear-gradient(135deg, #fdfbf7 0%, #ecd9ab 45%, #c4841d 85%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   margin: 0;
   display: inline-block;
-  line-height: 1.25;
+  line-height: 1.2;
 }
 
 .logo {
@@ -51,9 +50,9 @@
 }
 
 .footerLogoImg {
-  height: 44px;
+  height: 96px;
   width: auto;
-  max-width: 66px;
+  max-width: 105px;
   object-fit: contain;
   filter: drop-shadow(0 2px 8px rgba(196, 132, 29, 0.25));
   transition: transform var(--duration-fast) ease;

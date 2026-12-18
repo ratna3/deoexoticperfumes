@@ -39,9 +39,9 @@
 }
 
 .logoImg {
-  height: 44px;
+  height: 54px;
   width: auto;
-  max-width: 68px;
+  max-width: 60px;
   object-fit: contain;
   filter: drop-shadow(0 2px 8px rgba(196, 132, 29, 0.25));
   transition: transform var(--duration-fast) ease, filter var(--duration-fast) ease;
@@ -53,17 +53,16 @@
 }
 
 .logoText {
-  font-family: var(--font-logo), 'Cinzel', Georgia, serif;
-  font-size: clamp(1rem, 0.88rem + 0.5vw, 1.25rem);
+  font-family: var(--font-brand), 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(1.18rem, 1.02rem + 0.55vw, 1.48rem);
   font-weight: 600;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: var(--ink);
   background: linear-gradient(135deg, #fdfbf7 0%, #ecd9ab 45%, #c4841d 85%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   display: inline-block;
-  line-height: 1.2;
+  line-height: 1.15;
   transition: filter var(--duration-fast) ease;
 }
 

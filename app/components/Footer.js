@@ -15,8 +15,8 @@ export function Footer() {
               <Image
                 src="/logonew.png"
                 alt="Deo Exotic Perfumers"
-                width={42}
-                height={44}
+                width={90}
+                height={96}
                 className={styles.footerLogoImg}
                 priority
               />
