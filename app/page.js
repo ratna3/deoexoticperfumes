@@ -201,17 +201,30 @@ export default async function Home() {
       {/* ── Global Recognition: CoCreate Las Vegas ─────── */}
       <section className={`${styles.recognition} section`} id="global-recognition">
         <div className="container">
-          <div className={`${styles.recognitionHeader} reveal`}>
-            <span className={styles.recognitionEyebrow}>
-              Las Vegas, Nevada, US • Alibaba.com CoCreate Pitch 2025
-            </span>
-            <DiffusionText as="h2" className={styles.recognitionTitle}>
-              Climbed to the Top 70 Among 10,000+ Global Startups
-            </DiffusionText>
-            <ScrollEncryptedText
-              text="Competing against more than 10,000 startups and businesses in Las Vegas, Nevada, US, Deo Exotic Perfumers earned a place in the Official Top 70 — bringing Indian attar heritage to the global stage."
-              className={styles.recognitionDesc}
-            />
+          <div className={`${styles.recognitionHero} reveal`}>
+            <div className={styles.recognitionPosterWrap}>
+              <Image
+                src={SITE_MEDIA.cocreatePoster}
+                alt="Alibaba.com CoCreate Pitch 2025 Official Poster — Las Vegas, Nevada, US"
+                width={1024}
+                height={620}
+                sizes="(max-width: 900px) 100vw, 46vw"
+                className={styles.recognitionPosterImg}
+              />
+            </div>
+
+            <div className={styles.recognitionHeader}>
+              <span className={styles.recognitionEyebrow}>
+                Las Vegas, Nevada, US • Top 70 Global Semifinalist
+              </span>
+              <DiffusionText as="h2" className={styles.recognitionTitle}>
+                Climbed to the Top 70 Among 10,000+ Global Startups
+              </DiffusionText>
+              <ScrollEncryptedText
+                text="Competing against more than 10,000 startups and businesses in Las Vegas, Nevada, US, Deo Exotic Perfumers earned a place in the Official Top 70 — bringing Indian attar heritage to the global stage."
+                className={styles.recognitionDesc}
+              />
+            </div>
           </div>
 
           <div className={`${styles.recognitionGrid} reveal`}>
@@ -221,7 +234,8 @@ export default async function Home() {
                   <Image
                     src={item.src}
                     alt={item.alt}
-                    fill
+                    width={item.width}
+                    height={item.height}
                     sizes="(max-width: 768px) 100vw, 50vw"
                     className={styles.recognitionImg}
                   />
@@ -240,8 +254,9 @@ export default async function Home() {
                 <Image
                   src={photo.src}
                   alt={photo.alt}
-                  fill
-                  sizes="(max-width: 768px) 70vw, 340px"
+                  width={photo.width}
+                  height={photo.height}
+                  sizes="(max-width: 768px) 75vw, 420px"
                   className={styles.carouselImg}
                 />
               </div>

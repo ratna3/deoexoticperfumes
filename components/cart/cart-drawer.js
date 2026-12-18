@@ -282,7 +282,7 @@ export function CartDrawer() {
                           alt={item.name}
                           fill
                           sizes="72px"
-                          style={{ objectFit: 'cover' }}
+                          style={{ objectFit: 'contain', padding: '4px' }}
                         />
                       </div>
 

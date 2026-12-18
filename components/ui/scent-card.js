@@ -110,7 +110,7 @@ export function ScentCard({ product, index = 0 }) {
               fill
               loading={index < 4 ? 'eager' : 'lazy'}
               sizes="(max-width: 480px) 100vw, (max-width: 768px) 50vw, 25vw"
-              style={{ objectFit: 'cover' }}
+              style={{ objectFit: 'contain', padding: '10px' }}
             />
           ) : (
             <span className="product-card__image-placeholder">{product.name}</span>

@@ -197,7 +197,7 @@ export default function ProductDetailClient({
                       fill
                       loading="lazy"
                       sizes="80px"
-                      style={{ objectFit: 'cover' }}
+                      style={{ objectFit: 'contain', padding: '4px' }}
                     />
                   </button>
                 ))}

@@ -118,7 +118,7 @@ export default function CartPage() {
                         alt={`${item.name} — Handcrafted Flacon Selection`}
                         fill
                         sizes="90px"
-                        style={{ objectFit: 'cover' }}
+                        style={{ objectFit: 'contain', padding: '4px' }}
                       />
                     </div>
                   )}

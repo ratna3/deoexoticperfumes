@@ -405,7 +405,7 @@ export default function CheckoutPage() {
                         alt={`${item.name} — Luxury Flacon`}
                         fill
                         sizes="60px"
-                        style={{ objectFit: 'cover' }}
+                        style={{ objectFit: 'contain', padding: '4px' }}
                       />
                     </div>
                     <div className={styles.itemMeta}>

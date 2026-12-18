@@ -232,39 +232,63 @@
   transform: translateY(-6.5px) rotate(-45deg);
 }
 
+.mobileDrawer {
+  display: none;
+}
+
 .overlay {
   display: none;
 }
 
-/* Mobile */
-@media (max-width: 768px) {
+/* Mobile & Tablet */
+@media (max-width: 1024px) {
   .burger {
     display: flex;
   }
 
   .links {
+    display: none;
+  }
+
+  .mobileDrawer {
+    display: flex;
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: var(--ground);
+    inset: 0;
+    background: rgba(10, 10, 10, 0.98);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     flex-direction: column;
+    align-items: center;
     justify-content: center;
-    gap: var(--space-2xl);
+    padding: 88px 24px 36px;
+    overflow-y: auto;
     transform: translateX(100%);
-    transition: transform var(--duration-slow) var(--ease-drawer);
+    visibility: hidden;
+    transition: transform var(--duration-slow) var(--ease-drawer), visibility var(--duration-slow) linear;
     z-index: 999;
   }
 
-  .links.open {
+  .mobileDrawerOpen {
     transform: translateX(0);
+    visibility: visible;
   }
 
-  .links a {
+  .mobileLinks {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xl);
+    margin: 0;
+    padding: 0;
+    width: 100%;
+  }
+
+  .mobileLinks a {
     font-family: var(--font-display);
-    font-size: var(--text-3xl);
+    font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2rem);
     color: var(--ink);
+    text-decoration: none;
   }
 
   .signInItem {
@@ -278,7 +302,8 @@
   }
 
   .accountButton {
-    font-size: var(--text-3xl);
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2rem);
     color: var(--ink);
   }
 
@@ -286,7 +311,7 @@
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.5);
+    background: rgba(0, 0, 0, 0.6);
     z-index: 998;
   }
 }
